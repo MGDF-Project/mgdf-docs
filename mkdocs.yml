@@ -1,0 +1,153 @@
+site_name: MGDF — Macri Game Development Framework
+site_url: https://mgdf-project.github.io/mgdf-docs/
+site_description: Documentação oficial do Macri Game Development Framework
+site_author: Iago Gonçalves de Meira
+repo_url: https://github.com/MGDF-Project
+repo_name: MGDF-Project
+copyright: Copyright &copy; 2026 Iago Gonçalves de Meira — Licença MIT
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - navigation.top
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Mudar para modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Mudar para modo claro
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      lang: [en, pt]
+
+  - i18n:
+      docs_structure: folder
+      default_language: en
+      reconfigure_material: true
+      reconfigure_search: true
+      fallback_to_default: true
+      languages:
+        - locale: en
+          name: English
+          build: true
+          default: true
+          site_name: "MGDF — Macri Game Development Framework"
+        - locale: pt
+          name: Português (Brasil)
+          build: true
+          site_name: "MGDF — Framework de Desenvolvimento de Jogos Macri"
+
+  - mkdoxy:
+      projects:
+        mgdf-domain:
+          src-dir: ../mgdf-core/include/mgdf/domain
+          save-api: en/api/domain
+          full-doc: true
+          recursive: true
+        mgdf-engine:
+          src-dir: ../mgdf-core/include/mgdf/engine
+          save-api: en/api/engine
+          full-doc: true
+          recursive: true
+        mgdf-backend-sdl2:
+          src-dir: ../mgdf-backend-sdl2/include/mgdf/backend
+          save-api: en/api/backend-sdl2
+          full-doc: true
+          recursive: true
+        mgdf-data-json:
+          src-dir: ../mgdf-data-json/include/mgdf/data
+          save-api: en/api/data-json
+          full-doc: true
+          recursive: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Hello World: getting-started/hello-world.md
+      - First Scene: getting-started/first-scene.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Layered Design: architecture/layered-design.md
+      - Ports & Adapters: architecture/ports-and-adapters.md
+      - ECS Explained: architecture/ecs-explained.md
+  - Tutorials:
+      - Custom Components: tutorials/custom-components.md
+      - Custom System: tutorials/custom-system.md
+      - Custom Backend: tutorials/custom-backend.md
+  - API Reference:
+      - mgdf::domain: api/domain/index.md
+      - mgdf::engine: api/engine/index.md
+      - mgdf::backend::sdl2: api/backend-sdl2/index.md
+      - mgdf::data::json: api/data-json/index.md
+  - Decisions:
+      - ADR 001 — Pure Domain: decisions/001-pure-domain.md
+      - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters.md
+      - ADR 003 — JSON Separate from Backend: decisions/003-json-separate-from-backend.md
+      - ADR 004 — Engine Value Objects: decisions/004-engine-value-objects.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md
+
+nav_translations:
+  pt:
+    Home: Início
+    Getting Started: Primeiros Passos
+    Installation: Instalação
+    Hello World: Hello World
+    First Scene: Primeira Cena
+    Architecture: Arquitetura
+    Overview: Visão Geral
+    Layered Design: Design em Camadas
+    Ports & Adapters: Ports & Adapters
+    ECS Explained: ECS Explicado
+    Tutorials: Tutoriais
+    Custom Components: Componentes Personalizados
+    Custom System: Sistemas Personalizados
+    Custom Backend: Backend Personalizado
+    API Reference: Referência da API
+    Decisions: Decisões Arquiteturais
+    Changelog: Registro de Alterações
+    Contributing: Contribuindo
