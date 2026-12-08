@@ -1,15 +1,12 @@
 # ECS Explicado
 
-ECS — **Entity-Component-System** — é um padrão arquitetural para jogos que
-separa identidade, dados e comportamento. É o que sustenta `mgdf::domain`. Esta
-página explica o padrão do zero e depois mostra como o MGDF o implementa.
+ECS é um padrão arquitetural utilizado no desenvolvimento de jogos para separar a POO clássica em três conceitos distintos: **entidade, componente** e **sistema**. Essa separação é o que sustenta `mgdf::domain`. Esta página explica o padrão do zero e depois mostra como o MGDF o implementa.
 
 ## Os três conceitos
 
 ### Entity — uma identidade
 
-Uma entidade é um número. Só isso. Não tem estado, não tem métodos, não tem
-filhos. Ela existe para que outras coisas (componentes) sejam anexadas a ela.
+Uma entidade é um número, um identificador. Não tem estado, não tem métodos, não tem filhos, não está em uma hierarquia de herança. Ela existe para que sejam anexados componentes a ela.
 
 ```cpp
 Entity player{42};
@@ -17,36 +14,21 @@ Entity player{42};
 
 ### Component — apenas dados
 
-Um componente é uma struct simples, sem métodos (ou quase nenhum). Ele guarda
-dados sobre um aspecto da entidade.
+Um componente é uma struct simples, sem métodos ou com alguns métodos auxiliares para organização de dados. Um componente tem como propósito caracterizar uma entidade ao guardar dados sobre um aspecto dela.
 
 ```cpp
-struct PositionComponent
-{
-    mgdf::Position value;
-};
+struct PositionComponent { mgdf::Position value; };
 
-struct HealthComponent
-{
-    int current = 100;
-    int max     = 100;
-};
+struct HealthComponent { int current = 100, max = 100; };
 
-struct SpriteComponent
-{
-    std::string texturePath;
-};
+struct SpriteComponent { std::string texturePath; };
 ```
 
-Componentes não conhecem outros componentes. `HealthComponent` não sabe que
-`PositionComponent` existe. Essa é a ideia central: componentes são **apenas
-dados**, então podem ser reusados em qualquer combinação.
+Componentes não conhecem outros componentes. `HealthComponent` não sabe que `PositionComponent` existe. Essa é a ideia central: componentes são **apenas dados**, então podem ser reusados em qualquer combinação.
 
 ### System — apenas comportamento
 
-Um sistema é uma classe que opera sobre todas as entidades que compartilham um
-conjunto de componentes. Não tem estado próprio (ou apenas configuração) e não
-pertence a nenhuma entidade.
+Um sistema é uma classe que opera sobre todas as entidades que compartilham um conjunto de componentes específico. Não tem estado próprio (no máximo tem uma configuração com dependências mínimas) e não pertence a nenhuma entidade.
 
 ```cpp
 class MovementSystem : public mgdf::System
@@ -54,7 +36,8 @@ class MovementSystem : public mgdf::System
 public:
     void update(mgdf::UpdateContext& ctx) override
     {
-        auto view = mgdf::View<PositionComponent, VelocityComponent>(ctx.world.components());
+        auto& comp = ctx.world.components();
+        auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
         for (auto [entity, pos, vel] : view)
         {
             pos.value.x += vel.value.x * ctx.deltaTime;
@@ -64,22 +47,19 @@ public:
 };
 ```
 
-O `MovementSystem` não conhece `HealthComponent`, `SpriteComponent` ou qualquer
-outro componente. Ele só se importa com os dois que declara.
+O `MovementSystem` não conhece `HealthComponent`, `SpriteComponent` ou qualquer outro componente. Ele só se importa com `PositionComponent` e `VelocityComponent`, que são os componentes dos quais ele depende para aplicar o comportamento.
 
 ## Por que não POO tradicional?
 
-Em programação orientada a objetos clássica, você definiria:
+Em programação orientada a objetos clássica, você definiria classes inteiras concentrando dados e comportamento, utilizando-se de herança para atribuir dados e comportamento para cada entidade:
 
 ```cpp
-class Player : public Character { ... };
-class Enemy : public Character { ... };
-class FlyingEnemy : public Enemy { ... };
+class Player : public Character { /* ... */ };
+class Enemy : public Character { /* ... */ };
+class FlyingEnemy : public Enemy { /* ... */ };
 ```
 
-Isso funciona até o segundo requisito chegar: "faça o inimigo voar". A
-hierarquia explode em losangos, e toda mudança em `Character` arrisca quebrar
-`FlyingEnemy`. ECS substitui **herança** por **composição**:
+Esse paradigma de programação é muito rígido para um projeto de constante iteração como o de um videogame. O acoplamento causado pela herança põe em risco o funcionamento de `FlyingEnemy` toda vez que se altera a classe `Character`, por exemplo. ECS substitui **herança** por **composição**:
 
 ```
 player   → [Position, Velocity, Health, Sprite, Input]
@@ -87,8 +67,7 @@ enemy    → [Position, Velocity, Health, Sprite, AI]
 flying   → [Position, Velocity, Health, Sprite, AI, Flying]
 ```
 
-Quer voar? Adicione um `FlyingComponent`. Remova e a entidade deixa de voar.
-Sem hierarquia, sem losangos, sem quebras.
+Utilizando o ECS, uma entidade que precisa voar só tem que adicionar `FlyingComponent`, e basta removê-lo para que ela pare de voar. É um padrão arquitetural que garante acoplamento mínimo.
 
 ## Como o MGDF implementa ECS
 
@@ -96,7 +75,7 @@ O pacote `mgdf::domain` fornece quatro peças:
 
 ### `EntityManager`
 
-Cria e recicla IDs de entidades. Garante unicidade enquanto a entidade existe.
+Cria e recicla IDs de entidades. Garante unicidade dentro do gerente enquanto a entidade existir.
 
 ```cpp
 auto& entities = world.entities();
@@ -106,8 +85,7 @@ entities.destroy(e);
 
 ### `ComponentManager`
 
-Armazena componentes de cada tipo em um *component storage* (normalmente um
-sparse-set ou array de optionals). Esse layout é o que torna a iteração rápida.
+Armazena componentes de cada tipo em um *component storage* utilizando o padrão sparse-set, que promove iteração espacial em um espaço reduzido. Isso permite maior velocidade em cada iteração.
 
 ```cpp
 auto& comp = world.components();
@@ -118,7 +96,7 @@ comp.add<PositionComponent>(e, PositionComponent{ {0.f, 0.f} });
 ### `World`
 
 Agrega o `EntityManager` e o `ComponentManager`. Um `World` é um espaço de
-simulação único. Um jogo normalmente tem um; uma ferramenta pode ter vários.
+simulação único, e um jogo normalmente tem um ou vários mundos, como é o caso no MGDF.
 
 ```cpp
 mgdf::World world;
@@ -130,7 +108,8 @@ Itera eficientemente sobre todas as entidades que têm **todos** os componentes
 em `Ts...`. Escolhe o menor storage como base e filtra o restante.
 
 ```cpp
-auto view = mgdf::View<PositionComponent, VelocityComponent>(world.components());
+auto& comp = world.components();
+auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
 for (auto [entity, pos, vel] : view) { /* ... */ }
 ```
 
@@ -151,7 +130,8 @@ struct VelocityComponent { mgdf::Position value; };
 
 void tick(mgdf::World& world, float dt)
 {
-    auto view = mgdf::View<PositionComponent, VelocityComponent>(world.components());
+    auto& comp = world.components();
+    auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
     for (auto [e, pos, vel] : view)
     {
         pos.value.x += vel.value.x * dt;
@@ -185,31 +165,25 @@ sem JSON, sem janela. Isso é `mgdf::domain` sozinho.
 
 ### Componentes superespecializados
 
-Não crie `PositionXComponent` e `PositionYComponent`. Crie
-`PositionComponent` com as duas coordenadas. Componentes devem ser **coesos**.
+Não crie `PositionXComponent` e `PositionYComponent`. Crie `PositionComponent` com as duas coordenadas. Componentes devem ser **simples, mas coesos**.
 
 ### Colocar comportamento em componentes
 
-Se seu componente tem métodos que operam sobre outros componentes, você
-provavelmente quer um sistema. Componentes são dados; sistemas são lógica.
+Se seu componente tem métodos que operam sobre outros componentes, você provavelmente quer um sistema. Componentes são dados; sistemas são lógica.
 
 ### Hierarquias profundas de entidades
 
-ECS não tem conceito de "pai-filho". Se você precisa de hierarquia (ex.: uma
-arma anexada a um jogador), use um `ParentComponent` e um sistema que o lê.
-Não construa uma árvore de herança.
+ECS não tem conceito de "pai-filho". Se você precisa de hierarquia (ex.: uma arma anexada a um jogador), use um `ParentComponent` e um sistema que o lê. Não construa uma hierarquia de herança.
 
 ### Iterar manualmente em vez de usar `View`
 
-Não faça `for (Entity e : allEntities) if (world.has<A>(e) && world.has<B>(e))`.
-`View` é otimizada para pular entidades de forma eficiente. Confie na
-ferramenta.
+Não faça `for (Entity e : allEntities) if (world.has<A>(e) && world.has<B>(e))`. `View` já é otimizada para pular entidades de forma eficiente.
 
 ## Resumo
 
 | Peça | Tipo no MGDF | Responsabilidade |
 |------|--------------|------------------|
-| Identidade | `Entity` | Um número |
+| Identidade | `Entity` | Um número identificador |
 | Dados | struct do usuário | Estado, sem comportamento |
 | Comportamento | subclasse de `mgdf::System` | Lógica, sem estado |
 | Armazenamento | `ComponentManager` | Acesso eficiente |

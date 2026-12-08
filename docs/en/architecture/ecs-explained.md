@@ -1,15 +1,12 @@
 # ECS Explained
 
-ECS — **Entity-Component-System** — is an architectural pattern for games that
-separates identity, data, and behavior. It is what powers `mgdf::domain`. This
-page explains the pattern from scratch and then shows how MGDF implements it.
+ECS is an architectural pattern used in game development to separate classic OOP into three distinct concepts: **entity, component**, and **system**. This separation is what supports `mgdf::domain`. This page explains the pattern from scratch and then shows how MGDF implements it.
 
-## The three concepts
+## The Three Concepts
 
 ### Entity — an identity
 
-An entity is a number. That is it. It has no state, no methods, no children. It
-exists so other things (components) can be attached to it.
+An entity is a number, an identifier. It has no state, no methods, no children, and is not in an inheritance hierarchy. It exists so that components can be attached to it.
 
 ```cpp
 Entity player{42};
@@ -17,36 +14,21 @@ Entity player{42};
 
 ### Component — data only
 
-A component is a plain struct with no methods (or almost none). It holds data
-about one aspect of an entity.
+A component is a simple struct, without methods or with some helper methods for data organization. A component characterizes an entity by storing data about one aspect of it.
 
 ```cpp
-struct PositionComponent
-{
-    mgdf::Position value;
-};
+struct PositionComponent { mgdf::Position value; };
 
-struct HealthComponent
-{
-    int current = 100;
-    int max     = 100;
-};
+struct HealthComponent { int current = 100, max = 100; };
 
-struct SpriteComponent
-{
-    std::string texturePath;
-};
+struct SpriteComponent { std::string texturePath; };
 ```
 
-Components do not know about other components. `HealthComponent` does not know
-`PositionComponent` exists. This is the key insight: components are **data
-only**, so they can be reused in any combination.
+Components do not know about other components. `HealthComponent` does not know that `PositionComponent` exists. This is the central idea: components are **data only**, so they can be reused in any combination.
 
 ### System — behavior only
 
-A system is a class that operates on all entities that share a set of
-components. It has no state of its own (or only configuration) and does not
-belong to any entity.
+A system is a class that operates on every entity that shares a specific set of components. It has no state of its own (at most, it has configuration with minimal dependencies) and does not belong to any entity.
 
 ```cpp
 class MovementSystem : public mgdf::System
@@ -54,7 +36,8 @@ class MovementSystem : public mgdf::System
 public:
     void update(mgdf::UpdateContext& ctx) override
     {
-        auto view = mgdf::View<PositionComponent, VelocityComponent>(ctx.world.components());
+        auto& comp = ctx.world.components();
+        auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
         for (auto [entity, pos, vel] : view)
         {
             pos.value.x += vel.value.x * ctx.deltaTime;
@@ -64,22 +47,19 @@ public:
 };
 ```
 
-The `MovementSystem` does not know about `HealthComponent`, `SpriteComponent`,
-or any other component. It only cares about the two it declares.
+`MovementSystem` does not know `HealthComponent`, `SpriteComponent`, or any other component. It only cares about `PositionComponent` and `VelocityComponent`, the components on which it depends to apply the behavior.
 
-## Why not plain OOP?
+## Why Not Traditional OOP?
 
-In classic object-oriented programming, you would define:
+In classic object-oriented programming, you would define entire classes that concentrate data and behavior, using inheritance to assign data and behavior to each entity:
 
 ```cpp
-class Player : public Character { ... };
-class Enemy : public Character { ... };
-class FlyingEnemy : public Enemy { ... };
+class Player : public Character { /* ... */ };
+class Enemy : public Character { /* ... */ };
+class FlyingEnemy : public Enemy { /* ... */ };
 ```
 
-This works until the second requirement arrives: "make the enemy fly". The
-hierarchy explodes into diamonds, and every change to `Character` risks
-breaking `FlyingEnemy`. ECS replaces **inheritance** with **composition**:
+This programming paradigm is very rigid for a project that requires constant iteration, as is the case in a video game. The coupling caused by inheritance puts `FlyingEnemy`'s functionality at risk every time the `Character` class is changed, for example. ECS replaces **inheritance** with **composition**:
 
 ```
 player   → [Position, Velocity, Health, Sprite, Input]
@@ -87,16 +67,15 @@ enemy    → [Position, Velocity, Health, Sprite, AI]
 flying   → [Position, Velocity, Health, Sprite, AI, Flying]
 ```
 
-Want flying? Add a `FlyingComponent`. Remove it and the entity stops flying.
-No hierarchy, no diamonds, no breaking changes.
+With ECS, an entity that needs to fly only has to add `FlyingComponent`, and it only has to remove it to stop flying. It is an architectural pattern that guarantees minimal coupling.
 
-## How MGDF implements ECS
+## How MGDF Implements ECS
 
 The `mgdf::domain` package provides four pieces:
 
 ### `EntityManager`
 
-Creates and recycles entity IDs. Guarantees that IDs are unique while alive.
+Creates and recycles entity IDs. Guarantees uniqueness within the manager while the entity exists.
 
 ```cpp
 auto& entities = world.entities();
@@ -106,8 +85,7 @@ entities.destroy(e);
 
 ### `ComponentManager`
 
-Stores components of each type in a *component storage* (usually a sparse-set
-or an array of optionals). This layout is what makes iteration fast.
+Stores components of each type in a *component storage* using the sparse-set pattern, which promotes iteration in a compact space. This enables greater speed during each iteration.
 
 ```cpp
 auto& comp = world.components();
@@ -117,8 +95,8 @@ comp.add<PositionComponent>(e, PositionComponent{ {0.f, 0.f} });
 
 ### `World`
 
-Aggregates the `EntityManager` and the `ComponentManager`. A `World` is a
-single simulation space. A game typically has one; a tool might have several.
+Aggregates `EntityManager` and `ComponentManager`. A `World` is a single simulation
+space, and a game normally has one or several worlds, as is the case in MGDF.
 
 ```cpp
 mgdf::World world;
@@ -126,19 +104,21 @@ mgdf::World world;
 
 ### `View<Ts...>`
 
-Iterates efficiently over all entities that have **all** components in `Ts...`.
-It picks the smallest storage as the base and filters the rest.
+Efficiently iterates over every entity that has **all** components
+in `Ts...`. It selects the smallest storage as the base and filters the rest.
 
 ```cpp
-auto view = mgdf::View<PositionComponent, VelocityComponent>(world.components());
+auto& comp = world.components();
+auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
 for (auto [entity, pos, vel] : view) { /* ... */ }
 ```
 
-`View` exposes `.size()` for counting matches and supports range-based `for`.
-Internally it uses a base index and skips entities that miss any component, so
-the loop cost is proportional to the smallest storage, not the largest.
+`View` exposes `.size()` to count matches and supports range-based
+`for`. Internally, it uses a base index and skips entities that do not have all
+components, so the loop cost is proportional to the smallest storage, not
+the largest.
 
-## A complete example
+## A Complete Example
 
 ```cpp
 #include <mgdf/domain/World.h>
@@ -150,7 +130,8 @@ struct VelocityComponent { mgdf::Position value; };
 
 void tick(mgdf::World& world, float dt)
 {
-    auto view = mgdf::View<PositionComponent, VelocityComponent>(world.components());
+    auto& comp = world.components();
+    auto view = mgdf::View<PositionComponent, VelocityComponent>(comp);
     for (auto [e, pos, vel] : view)
     {
         pos.value.x += vel.value.x * dt;
@@ -177,43 +158,38 @@ int main()
 }
 ```
 
-This compiles with a bare `g++ -std=c++20 main.cpp -I include` — no SDL2, no
-JSON, no window. That is `mgdf::domain` alone.
+This compiles with a simple `g++ -std=c++20 main.cpp -I include` — without SDL2,
+without JSON, and without a window. This is `mgdf::domain` by itself.
 
-## Common pitfalls
+## Common Pitfalls
 
-### Over-engineering components
+### Over-Specialized Components
 
-Do not create `PositionXComponent` and `PositionYComponent`. Create
-`PositionComponent` with both coordinates. Components should be **cohesive**.
+Do not create `PositionXComponent` and `PositionYComponent`. Create `PositionComponent` with both coordinates. Components should be **simple but cohesive**.
 
-### Putting behavior in components
+### Putting Behavior in Components
 
-If your component has methods that operate on other components, you probably
-want a system. Components are data; systems are logic.
+If your component has methods that operate on other components, you probably want a system. Components are data; systems are logic.
 
-### Deep entity hierarchies
+### Deep Entity Hierarchies
 
-ECS has no concept of "parent-child". If you need hierarchy (e.g., a weapon
-attached to a player), use a `ParentComponent` and a system that reads it.
-Do not build an inheritance tree.
+ECS has no concept of "parent-child". If you need a hierarchy (e.g., a weapon attached to a player), use a `ParentComponent` and a system that reads it. Do not build an inheritance hierarchy.
 
-### Iterating manually instead of using `View`
+### Iterating Manually Instead of Using `View`
 
-Do not do `for (Entity e : allEntities) if (world.has<A>(e) && world.has<B>(e))`.
-`View` is optimized to skip entities efficiently. Trust the tool.
+Do not use `for (Entity e : allEntities) if (world.has<A>(e) && world.has<B>(e))`. `View` is already optimized to skip entities efficiently.
 
 ## Summary
 
-| Piece | MGDF type | Responsibility |
+| Piece | MGDF Type | Responsibility |
 |-------|-----------|----------------|
-| Identity | `Entity` | A number |
-| Data | user-defined struct | State, no behavior |
-| Behavior | `mgdf::System` subclass | Logic, no state |
+| Identity | `Entity` | An identifier number |
+| Data | user struct | State, without behavior |
+| Behavior | `mgdf::System` subclass | Logic, without state |
 | Storage | `ComponentManager` | Efficient access |
 | Iteration | `View<Ts...>` | Fast multi-component queries |
 | Aggregation | `World` | Entities + Components |
 
-ECS is why `mgdf::domain` can be reused outside of games: the pattern does not
-depend on rendering, physics, or input. It is a general-purpose data-driven
+ECS is what allows `mgdf::domain` to be reusable outside of games: the pattern
+does not depend on rendering, physics, or input. It is a generic, data-oriented
 runtime.
