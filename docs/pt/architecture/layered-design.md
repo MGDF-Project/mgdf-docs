@@ -1,52 +1,34 @@
 # Design em Camadas
 
-Esta página explica **por que** o MGDF é estruturado em camadas, o que cada
-camada garante e como manter a estrutura saudável à medida que o framework e
-os jogos evoluem.
+Esta página explica o **porquê** do MGDF ser estruturado em camadas com responsabilidades distintas, o que cada camada garante e como manter a estrutura saudável à medida que o framework e os jogos evoluem.
 
 ## O problema que as camadas resolvem
 
-Sem camadas, um código de jogo tende a virar uma *grande bola de lama*: o
-código de renderização conhece as regras de jogo, as regras de jogo conhecem o
-sistema de arquivos, o sistema de arquivos conhece a janela, e assim por
-diante. Mudar uma coisa quebra três outras.
+Sem camadas, se torna mais difícil determinar o fluxo de dependências entre as classes e a responsabilidade de cada conjunto de classes no projeto. A arquitetura em camadas permite modularizar o projeto e, portanto, determinar uma responsabilidade única a cada módulo. Sem que se estabeleça essa arquitetura, a previsibilidade e o tamanho do impacto de mudanças arquiteturais se torna mais difícil de mensurar.
 
-Camadas resolvem isso impondo uma **dependência direcional**: cada camada
-conhece apenas as camadas abaixo. Isso significa:
+A arquitetura em camadas do MGDF resolve isso impondo uma **dependência direcional**: cada camada conhece apenas as camadas abaixo. Isso significa que:
 
 - Você pode substituir uma camada sem tocar nas de cima.
-- Você pode testar uma camada isoladamente (sem abrir janela para testar o ECS).
-- Você consegue raciocinar sobre uma camada sem carregar o projeto todo na cabeça.
+- Você pode testar cada camada isoladamente.
+- Você consegue raciocinar sobre uma camada sem se preocupar com as demais.
 
 ## As três garantias
 
 ### 1. `mgdf::domain` é portátil
 
-A camada `domain` compila com uma toolchain C++20 pura. Sem SDL2, sem
-nlohmann, sem OpenGL, sem sistema de arquivos, sem threads. Compila no Linux,
-no Windows, no macOS e até em ambientes freestanding como consoles ou
-WebAssembly.
+A camada `domain` compila com uma toolchain C++20 pura, sem recorrer a qualquer dependência externa. É proposto que essa camada seja compilável em Sistemas Operacionais Linux e Windows, adotando padrões de C++ compatível com compiladores de ambos.
 
-**Por que importa**: você pode prototipar uma simulação baseada em ECS num
-arquivo único `g++ -std=c++20 main.cpp`. Pode distribuí-la como biblioteca
-educacional. Pode testá-la em velocidade total.
+**Por que isso importa**: você pode prototipar uma simulação baseada em ECS num arquivo único `g++ -std=c++20 main.cpp`. Pode distribuí-la como biblioteca educacional. Pode testá-la em velocidade total.
 
-**Como é garantido**: `domain/CMakeLists.txt` não tem chamadas a
-`target_link_libraries` além de headers padrão. Não há como introduzir uma
-dependência sem quebrar o build.
+**Como isso é garantido**: `domain/CMakeLists.txt` não tem chamadas a `target_link_libraries` além de headers padrão. Não há como introduzir uma dependência sem quebrar o build.
 
 ### 2. `mgdf::engine` é agnóstica de backend
 
-A camada `engine` define as **ports** (interfaces) — `IRenderer`, `IWindow`,
-`IPlatformFactory`, `DataParser`, `IFont`, `ITexture` — e conduz o loop do
-jogo sem saber qual backend está plugado.
+A camada `engine` define as **ports** (interfaces) — `IRenderer`, `IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture` — e conduz o loop do jogo. Não importa à camada qual backend está conectado.
 
-**Por que importa**: a mesma engine funciona com SDL2, raylib, GLFW ou um mock
-headless. A lógica do seu jogo não depende de nenhuma biblioteca específica.
+**Por que importa**: a mesma engine funciona com SDL2, raylib, GLFW ou um mock headless. A lógica do seu jogo não depende de nenhuma biblioteca específica.
 
-**Como é garantido**: `engine/CMakeLists.txt` linka apenas `mgdf::domain`.
-Nunca linka SDL2 nem nlohmann. Qualquer header de backend em `engine/` é um
-bug.
+**Como é garantido**: `engine/CMakeLists.txt` linka apenas `mgdf::domain`. Nunca linka SDL2 nem nlohmann. Qualquer header de backend em `engine/` é um bug.
 
 ### 3. Backends são opcionais e substituíveis
 
