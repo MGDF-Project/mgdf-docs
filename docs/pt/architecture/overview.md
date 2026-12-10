@@ -1,71 +1,26 @@
 # Visão Geral
 
-O MGDF é um **framework em camadas**. Cada camada tem uma única
-responsabilidade e depende apenas das camadas abaixo. Esta página dá o mapa
-antes dos detalhes.
+O MGDF é um **framework em camadas**. Cada camada tem uma única responsabilidade e depende apenas das camadas abaixo. Esta página apresenta o mapa das dependências antes de detalhar cada camada.
 
 ## As três camadas
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  Seu jogo                                               │
-│  (componentes, sistemas, cenas, assets)                 │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depende de
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::backend::sdl2          mgdf::data::json          │
-│  (IRenderer, IWindow, …)      (impl. de DataParser)     │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depende de
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::engine                                           │
-│  (Engine, Scene, System, EventBus, IRenderer,           │
-│   IWindow, IPlatformFactory, DataParser, primitives)    │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depende de
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::domain                                           │
-│  (Entity, ComponentManager, World, View, Logger)        │
-│                                                         │
-│  Apenas a biblioteca padrão C++. Sem SDL. Sem JSON.     │
-│  Sem conceitos de jogo. Sem Position. Sem Color.        │
-└─────────────────────────────────────────────────────────┘
-```
+<img src="../assets/images/architecture-layers.svg"
+    alt="Arquitetura em camadas do MGDF: jogo → backends → engine → domain"
+    style="width: 80%; height: auto;">
 
 ## O que cada camada contém
 
 ### `mgdf::domain`
 
-O **runtime do ECS**. Entidades são IDs; componentes ficam em storages; `World`
-agrega tudo; `View<Ts...>` itera de forma eficiente. Nada além disso.
-
-Não sabe nada sobre renderização, input, arquivos, nem sequer sobre `float`.
-Você poderia usá-la para modelar uma simulação financeira, um sistema de
-partículas ou um grafo de rede. Esse é o ponto: **pureza garante reúso**.
+O **runtime do ECS**. Entidades são IDs; componentes ficam em storages; `World` agrega tudo; `View<Ts...>` itera de forma eficiente. Uma estrutura coesa que utiliza templates para implementação em camadas superiores. Não sabe nada sobre renderização, input ou arquivos. O objetivo dessa camada é fornecer recursos reutilizáveis até mesmo em softwares de produção, e não somente em videogames.
 
 ### `mgdf::engine`
 
-A **maquinaria do loop de um jogo 2D**: cenas, sistemas, barramento de eventos,
-input, fila de renderização, comandos de desenho, objetos de valor
-(`Position`, `Color`, `Rectangle`, `Camera2D`) e **interfaces** (`IRenderer`,
-`IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture`, …).
-
-A engine **define contratos**. Ela não sabe abrir uma janela nem parsear um
-arquivo. Isso é delegado aos backends.
+A **maquinaria do loop de um jogo 2D**: cenas, sistemas, barramento de eventos, input, fila de renderização, comandos de desenho, objetos de valor (`Position`, `Color`, `Rectangle`, `Camera2D`) e **interfaces** (`IRenderer`, `IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture`, …). A engine **define contratos**, delegando ao backend a tarefa de cumpri-los.
 
 ### `mgdf::backend::sdl2` e `mgdf::data::json`
 
-**Implementações** das interfaces da engine, usando bibliotecas externas (SDL2
-e nlohmann/json, respectivamente). São **pacotes opcionais** — você linka
-apenas os que seu jogo precisa.
-
-Um servidor headless usaria `mgdf::engine` com uma `IHeadlessPlatform` custom e
-`mgdf::data::json`, sem tocar em SDL2. Uma ferramenta que gera assets usaria
-apenas `mgdf::data::json` e `mgdf::domain`. Um jogo 2D completo usa os quatro
-pacotes.
+**Implementações padrão**  das interfaces da engine usando as bibliotecas externas SDL2 e nlohmann/json, respectivamente. São **pacotes opcionais** — é possível criar seus próprios pacotes utilizando outras dependências externas, ou então utilizar soluções com a biblioteca padrão do C++. Um servidor headless usaria `mgdf::engine` com uma `IPlatform` personalizada e `mgdf::data::json`, sem tocar em SDL2.
 
 ## O que pertence ao seu jogo
 
@@ -80,8 +35,7 @@ Tudo o que é **específico do seu jogo**:
 - **Cenas** — os estados concretos do jogo (`MainMenuScene`, `Level1Scene`, …).
 - **Assets** — sprites, sons, fontes, arquivos de mapa.
 
-Se um pedaço de código só faz sentido dentro do **seu** jogo, ele pertence ao
-seu jogo — não ao MGDF.
+Se um pedaço de código só faz sentido dentro do **seu** jogo, ele pertence ao seu jogo — não ao MGDF.
 
 ## A regra de dependência
 

@@ -1,71 +1,26 @@
 # Overview
 
-MGDF is a **layered framework**. Each layer has a single responsibility and
-depends only on the layers below it. This page gives you the map before you
-read the details.
+MGDF is a **layered framework**. Each layer has a single responsibility and depends only on the layers below it. This page provides a map of the dependencies before describing each layer in detail.
 
 ## The three layers
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  Your game                                              │
-│  (components, systems, scenes, assets)                  │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depends on
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::backend::sdl2          mgdf::data::json          │
-│  (IRenderer, IWindow, …)      (DataParser impl.)        │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depends on
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::engine                                           │
-│  (Engine, Scene, System, EventBus, IRenderer,           │
-│   IWindow, IPlatformFactory, DataParser, primitives)    │
-└──────────────────────┬──────────────────────────────────┘
-                       │ depends on
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  mgdf::domain                                           │
-│  (Entity, ComponentManager, World, View, Logger)        │
-│                                                         │
-│  C++ standard library only. No SDL. No JSON.            │
-│  No game concepts. No Position. No Color.               │
-└─────────────────────────────────────────────────────────┘
-```
+<img src="../assets/images/architecture-layers.svg"
+    alt="MGDF layered architecture: game → backends → engine → domain"
+    style="width: 80%; height: auto;">
 
 ## What each layer contains
 
 ### `mgdf::domain`
 
-The **ECS runtime**. Entities are IDs; components live in storages; `World`
-aggregates them; `View<Ts...>` iterates efficiently. Nothing else.
-
-It knows nothing about rendering, input, files, or even `float`. You could use
-it to model a financial simulation, a particle system, or a network graph. That
-is the point: **purity guarantees reuse**.
+The **ECS runtime**. Entities are IDs; components live in storages; `World` brings everything together; `View<Ts...>` iterates efficiently. It is a cohesive structure that uses templates to support implementation in higher layers. It knows nothing about rendering, input, or files. The purpose of this layer is to provide reusable resources even for production software, not only for video games.
 
 ### `mgdf::engine`
 
-The **machinery of a 2D game loop**: scenes, systems, event bus, input,
-render queue, draw commands, value objects (`Position`, `Color`, `Rectangle`,
-`Camera2D`), and **interfaces** (`IRenderer`, `IWindow`, `IPlatformFactory`,
-`DataParser`, `IFont`, `ITexture`, …).
-
-The engine **defines contracts**. It does not know how to open a window or how
-to parse a file. That is delegated to the backends.
+The **machinery of a 2D game loop**: scenes, systems, event bus, input, render queue, draw commands, value objects (`Position`, `Color`, `Rectangle`, `Camera2D`), and **interfaces** (`IRenderer`, `IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture`, …). The engine **defines contracts** and delegates fulfilling them to the backend.
 
 ### `mgdf::backend::sdl2` and `mgdf::data::json`
 
-**Implementations** of the engine's interfaces, using external libraries
-(SDL2 and nlohmann/json respectively). These are **optional packages** — you
-link only the ones your game needs.
-
-A headless server would use `mgdf::engine` with a custom `IHeadlessPlatform`
-and `mgdf::data::json`, never touching SDL2. A tool that generates assets
-would use only `mgdf::data::json` and `mgdf::domain`. A full 2D game uses all
-four packages.
+The **default implementations** of the engine interfaces use the external SDL2 and nlohmann/json libraries, respectively. These are **optional packages** — you can create your own packages using other external dependencies or solutions based on the C++ standard library. A headless server would use `mgdf::engine` with a custom `IPlatform` and `mgdf::data::json`, without touching SDL2.
 
 ## What belongs to your game
 
@@ -74,32 +29,32 @@ Everything that is **specific to your game**:
 - **Components** — `HealthComponent`, `SpriteComponent`, `HitboxComponent`,
   `InventoryComponent`, or whatever your game needs.
 - **Value objects** — `CharacterDefinition`, `RoundPhase`, `SkillTree`, etc.
-- **Systems** — physics for *your* game, damage rules, AI, dialogue, etc.
+- **Systems** — *your* game's physics, damage rules, AI, dialogue, etc.
 - **Render formats** — how your components translate into draw commands.
-- **Loaders** — how your JSON files turn into entities.
+- **Loaders** — how your JSON files become entities.
 - **Scenes** — the concrete game states (`MainMenuScene`, `Level1Scene`, …).
 - **Assets** — sprites, sounds, fonts, map files.
 
-If a piece of code would only make sense inside **your** game, it belongs to
-your game — not to MGDF.
+If a piece of code only makes sense inside **your** game, it belongs to your game — not to MGDF.
 
 ## The dependency rule
 
-> **A layer may depend on layers below it. Never the other way around.**
+> **A layer may depend on the layers below it. Never the other way around.**
 
 | From | Can depend on |
 |------|---------------|
-| `mgdf::domain` | nothing (standard library only) |
+| `mgdf::domain` | nothing (C++ standard library only) |
 | `mgdf::engine` | `mgdf::domain` |
 | `mgdf::backend::sdl2` | `mgdf::engine`, SDL2 |
 | `mgdf::data::json` | `mgdf::engine`, nlohmann/json |
-| Your game | any of the above, plus whatever else you like |
+| Your game | any of the above, plus whatever you want |
 
-Violations are easy to spot: if `mgdf::domain` ever `#include`s `<SDL.h>`, or
-`mgdf::engine` ever includes a backend header, the architecture has decayed.
+Violations are easy to detect: if `mgdf::domain` ever includes
+`<SDL.h>`, or `mgdf::engine` includes a backend header, the architecture
+has degraded.
 
 ## Where to go next
 
-- [Layered design](layered-design.md) — the *why* behind this structure.
-- [Ports & adapters](ports-and-adapters.md) — how to plug a new backend.
-- [ECS explained](ecs-explained.md) — the ECS model that `mgdf::domain` implements.
+- [Layered Design](layered-design.md) — the *why* behind this structure.
+- [Ports & Adapters](ports-and-adapters.md) — how to plug in a new backend.
+- [ECS Explained](ecs-explained.md) — the ECS model implemented by `mgdf::domain`.
