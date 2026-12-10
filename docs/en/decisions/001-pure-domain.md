@@ -5,15 +5,11 @@
 
 ## Context
 
-The domain contains the ECS (entities, components, world, view). Historically,
-Macri Battle Stars placed `TransformComponent` and `Position` inside the
-domain. This coupled the domain to 2D game concepts.
+The domain contains the ECS (entities, components, world, view). Historically, Macri Battle Stars placed `TransformComponent` and `Position` inside the domain. This coupled the domain to 2D game concepts.
 
 ## Decision
 
-`mgdf::domain` contains **no game components** and **no game value objects**.
-Value objects (`Position`, `Color`, `Rectangle`) live in
-`mgdf::engine::primitives`.
+`mgdf::domain` contains **no game components** and **no game value objects**. Value objects (`Position`, `Color`, `Rectangle`) live in `mgdf::engine::primitives`.
 
 ## Consequences
 

@@ -5,15 +5,11 @@
 
 ## Contexto
 
-O domínio contém o ECS (entidades, componentes, world, view). Historicamente,
-o Macri Battle Stars colocava `TransformComponent` e `Position` dentro do
-domínio. Isso acoplava o domínio a conceitos de jogos 2D.
+O domínio contém o ECS (entidades, componentes, world, view). Historicamente, o Macri Battle Stars colocava `TransformComponent` e `Position` dentro do domínio. Isso acoplava o domínio a conceitos de jogos 2D.
 
 ## Decisão
 
-`mgdf::domain` não contém **nenhum componente** nem **nenhum objeto de valor**
-de jogo. Objetos de valor (`Position`, `Color`, `Rectangle`) ficam em
-`mgdf::engine::primitives`.
+`mgdf::domain` não contém **nenhum componente** nem **nenhum objeto de valor** de jogo. Objetos de valor (`Position`, `Color`, `Rectangle`) ficam em `mgdf::engine::primitives`.
 
 ## Consequências
 
