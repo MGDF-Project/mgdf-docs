@@ -28,27 +28,19 @@ A camada `engine` define as **ports** (interfaces) — `IRenderer`, `IWindow`, `
 
 **Por que importa**: a mesma engine funciona com SDL2, raylib, GLFW ou um mock headless. A lógica do seu jogo não depende de nenhuma biblioteca específica.
 
-**Como é garantido**: `engine/CMakeLists.txt` linka apenas `mgdf::domain`. Nunca linka SDL2 nem nlohmann. Qualquer header de backend em `engine/` é um bug.
+**Como é garantido**: `engine/CMakeLists.txt` linka apenas `mgdf::domain`. SDL2, nlohmann ou qualquer biblioteca externa não é reconhecida. Qualquer header de backend em `engine/` é um bug.
 
 ### 3. Backends são opcionais e substituíveis
 
-`mgdf-backend-sdl2` e `mgdf-data-json` são pacotes separados. Um jogo que não
-usa SDL2 não a linka. Um jogo que prefere YAML a JSON não linka
-`mgdf-data-json`.
+`mgdf-backend-sdl2` e `mgdf-data-json` são pacotes separados. Um jogo que não usa SDL2 não linka `mgdf-backend-sdl2`, e o mesmo vale para `mgdf-data-json`.
 
-**Por que importa**: nenhuma dependência forçada. Um pipeline de CI pode rodar
-testes headless (sem precisar de SDL2). Uma ferramenta de build pode parsear
-arquivos de configuração com `mgdf-data-json` sem puxar código gráfico.
+**Por que importa**: isso permite que as dependências não sejam forçadas. Um pipeline de CI pode rodar testes headless (sem precisar de SDL2). Uma ferramenta de build pode parsear arquivos de configuração com `mgdf-data-json` sem puxar código gráfico.
 
-**Como é garantido**: cada backend é um target CMake separado, com seu próprio
-`find_package`. Erros de link aparecem imediatamente se você esqueceu de
-instalar um deles.
+**Como é garantido**: cada backend é um target CMake separado, com seu próprio `find_package`. Erros de link aparecem imediatamente se você esqueceu de instalar um deles.
 
 ## O que "em camadas" **não** significa
 
-Camadas **não são** uma estrutura de diretórios imposta de cima. São um
-**conjunto de regras sobre dependências** que você impõe continuamente. Você
-pode reorganizar diretórios como quiser; o que importa é que:
+Camadas **não são** uma estrutura de diretórios imposta de cima, mas um **conjunto de regras sobre dependências** que é imposto continuamente. Você pode reorganizar diretórios como quiser; o que importa é que:
 
 - Os `#include` fluem apenas de cima para baixo.
 - `target_link_libraries` referencia apenas camadas inferiores.
@@ -69,25 +61,16 @@ grep -rE '#include.*(<mgdf/backend/|<mgdf/data/|<SDL|<nlohmann)' include/mgdf/en
 grep -rE '#include "\.\./\.\./' include/ src/
 ```
 
-Se qualquer uma delas retornar resultados, você tem um vazamento. Corrija antes
-do merge.
+Se qualquer uma delas retornar resultados, você tem um vazamento. Corrija-o antes do merge das branchs ao trabalhar com múltiplas branchs durante o desenvolvimento.
 
 ## Mantendo as camadas saudáveis ao longo do tempo
 
-Camadas decaem lentamente: cada PR individualmente parece razoável, mas 50 PRs
-depois o grafo de dependências é uma bagunça. Para prevenir isso:
+A estrutura de camadas decai lentamente: cada PR individualmente parece razoável, mas 50 PRs depois o grafo de dependências pode ficar muito mais confuso. Para prevenir isso:
 
-1. **Revise PRs contra a regra de dependência.** Um PR que adiciona `<SDL.h>`
-   em `mgdf::engine` é um sinal vermelho, mesmo que "funcione localmente".
-2. **Mantenha as checagens de CI acima vivas.** Elas devem falhar o build em
-   caso de violação.
-3. **Prefira novas interfaces a novas dependências concretas.** Se
-   `mgdf::engine` precisa de algo que a biblioteca padrão não oferece, adicione
-   uma interface (uma port) e deixe um backend implementá-la.
-4. **Documente decisões em ADRs.** Quando você relaxar uma regra (ex.:
-   "aceitamos nlohmann em `mgdf::data::json`, mas em nenhum outro lugar"),
-   escreva um ADR explicando por quê. Contribuidores futuros precisam do
-   contexto.
+1. **Revise PRs contra a regra de dependência.** Um PR que adiciona `<SDL.h>` em `mgdf::engine` é um sinal vermelho, mesmo que "funcione localmente".
+2. **Cheque constantemente os testes de CI.** As checagens apresentadas anteriormente devem falhar o build em caso de violação.
+3. **Prefira novas interfaces a dependências concretas.** Se `mgdf::engine` precisa de algo que a biblioteca padrão não oferece, adicione uma interface e deixe um backend implementá-la.
+4. **Documente decisões em ADRs.** Quando relaxar uma regra (ex.: "aceitamos nlohmann em `mgdf::data::json`, mas em nenhum outro lugar"), escreva um ADR explicando por quê. Contribuidores futuros precisam do contexto.
 
 ## Resumo
 
@@ -98,11 +81,8 @@ depois o grafo de dependências é uma bagunça. Para prevenir isso:
 | Backends | `mgdf::engine` + lib externa | Opcionalidade, substituibilidade |
 | Seu jogo | todas as acima | Liberdade total |
 
-A disciplina de camadas é o que torna o framework utilizável fora de um único
-jogo. Sem ela, o MGDF seria apenas "Macri Battle Stars, extraído". Com ela, o
-MGDF é uma **engine reutilizável**.
+A disciplina de camadas é o que torna o framework utilizável fora de um único jogo. É o que permite que MGDF seja uma **engine reutilizável** ao invés de ser de um jogo específico.
 
 ## Próximo
 
-- [Ports & Adapters](ports-and-adapters.md) — como o camamento possibilita a
-  troca de backend na prática.
+- [Ports & Adapters](ports-and-adapters.md) — como o camamento possibilita a troca de backend na prática.
