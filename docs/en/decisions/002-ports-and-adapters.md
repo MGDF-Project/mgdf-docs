@@ -8,8 +8,14 @@
 MGDF is a framework, not a game. To be usable by projects with different platforms, graphics libraries, and data formats, its core must not depend on any specific library. The opposite (a core that assumes SDL2 or JSON) would
 force every consumer to use those libraries, or fork the framework.
 
-The original Macri Battle Stars had this problem: `GameScene`, `HUDScene` and the loaders assumed SDL2 and nlohmann/json were always present. Extracting the
-framework required choosing an abstraction model.
+The original Macri Battle Stars project was **monolithic in terms of project and distribution**. The code was organized into directories by layer (`domain/`, `engine/`, `game/`, `platform/`) and even into separate CMake targets, but everything lived in a single repository, compiled into a single executable, and installed a single binary. SDL2 and nlohmann/json were both in `src/platform/`, with no separation, and there was no `install()` or `find_package`, so external consumers could not reuse the engine or ECS without copying the entire repository. This made it difficult to change in four dimensions:
+
+- **Reusability**: using only the ECS in another project required copying `src/domain/` and rebuilding the build setup from scratch.
+- **Isolated testability**: running tests without SDL required manual stubs in `tests/stubs/`, because no official headless backend was available.
+- **Implementation swapping**: `src/game/` instantiated `SDLPlatformFactory` directly — swapping backends required editing the game code.
+- **Independent evolution**: any change in any layer required recompiling everything; there were no separate releases for the engine, backend, or parser.
+
+Extracting the framework required transforming this architectural organization into **distribution modularity**: publishable packages (`mgdf-core`, `mgdf-backend-sdl2`, `mgdf-data-json`), explicit interfaces (Ports & Adapters), and a composition model in which each consumer chooses only the dependencies it needs.
 
 ## Decision
 
@@ -17,7 +23,7 @@ Adopt **Ports & Adapters** (hexagonal architecture) as the primary integration m
 
 - The **core** (`mgdf::domain` + `mgdf::engine`) defines interfaces only.
 - Every external dependency is an **adapter** in a separate package.
-- The engine consumes interfaces; the adapters implement them.
+- The engine consumes interfaces; the adapters implement them. In particular, `IRenderer` delegates drawing each `DrawCommand` to an `IDrawCommandHandler` registered by the adapter — the adapter implements the handlers, not the `draw()` method itself.
 - No adapter is required. Games link only the adapters they use.
 
 The core compiles with a bare C++20 toolchain. The adapters pull their own dependencies (`SDL2`, `nlohmann/json`) transitively.
@@ -49,20 +55,36 @@ Simpler for consumers. Rejected because it forces SDL2 on everyone and prevents 
 
 ### Template-based backend injection
 
-`Engine<SDL2Backend>` instead of `Engine{ IPBackend& }`. Rejected because:
+`Engine<SDL2Backend>` instead of
+`Engine{ IPlatformFactory&, DataParser&, WindowSettings }`. Rejected because:
+
 - Templates propagate through every type in the engine, making error messages unreadable.
 - Compiled binary size explodes if a game uses two backends (e.g., editor + game).
 - Swapping backends at runtime (a common editor feature) becomes impossible.
 
 ### No abstraction, feature flags
 
-`#ifdef SDL2` everywhere. Rejected because it turns every source file into a conditional soup, breaks static analysis, and does not scale beyond two backends.
+Using `#ifdef SDL2` / `#elif RAYLIB` around **implementation blocks**
+to select the backend at compile time. Rejected because:
+
+- It turns every source file into a conditional soup. Static analysis tools (clangd, clang-tidy, IntelliSense) do not know which branch is active and report false positives.
+- It scales poorly linearly: with N backends and M files, N × M combinations of code need to be tested.
+- It makes swapping backends at runtime (common in editors) impossible: the choice happens before the binary exists.
+
+> Include guards (`#ifndef HEADER_H` / `#define` / `#endif`) **are not** what
+> this alternative describes — they only prevent the same header from being
+> included twice and do not condition architecture. MGDF uses include guards in
+> every header, and this practice is orthogonal to this decision.
 
 ## Enforcement
 
 - `domain/CMakeLists.txt` has no `target_link_libraries` beyond the standard library.
 - `engine/CMakeLists.txt` links only `mgdf::domain`.
-- CI runs a job that greps for `<SDL`, `<nlohmann` in `mgdf::engine` sources and fails on match. See [Layered Design](../architecture/layered-design.md).
+- CI runs two verification jobs (`grep` across the sources):
+  - **`mgdf::domain`**: fails if it finds `<mgdf/engine/`, `<mgdf/backend/`, `<mgdf/data/`, `<SDL`, or `<nlohmann`. Protects [ADR 001](001-pure-domain.md).
+  - **`mgdf::engine`**: fails if it finds `<mgdf/backend/`, `<mgdf/data/`, `<SDL`, or `<nlohmann`. Protects this ADR.
+
+  See [Layered Design](../architecture/layered-design.md) for the rationale.
 
 ## Related
 
