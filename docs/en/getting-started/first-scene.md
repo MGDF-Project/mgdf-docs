@@ -1,21 +1,17 @@
 # First Scene
 
-In [Hello World](hello-world.md) you created a window. Now let's add **state**:
-your own components, a system that updates them, and a scene that orchestrates
-both. This is the shortest path to understanding the MGDF ECS.
+In [Hello World](hello-world.md) you created a window. Now let's add **state**: your own components, a system that updates them, and a scene that orchestrates both. This is the shortest path to understanding the MGDF ECS.
 
 ## The plan
 
 1. Declare two components: `PositionComponent` and `VelocityComponent`.
 2. Declare a `MovementSystem` that reads both and updates position.
-3. Create a `MovingSquareScene` that registers the components and spawns one
-   entity.
+3. Create a `MovingSquareScene` that registers the components and spawns one entity.
 4. Wire it into the `Engine` from the previous tutorial.
 
 ## Components
 
-Components in MGDF are plain structs. **The framework does not ship any** — you
-declare the ones your game needs.
+Components in MGDF are plain structs. **The framework does not ship any** — you declare the ones your game needs.
 
 ```cpp
 // components.h
@@ -23,10 +19,7 @@ declare the ones your game needs.
 
 #include <mgdf/engine/primitives/Position.h>
 
-struct PositionComponent
-{
-    mgdf::Position value;
-};
+struct PositionComponent { mgdf::Position value; };
 
 struct VelocityComponent
 {
@@ -100,9 +93,9 @@ public:
 
 ```cpp
 // main.cpp
-#include <mgdf/engine/core/Engine.h>
 #include <mgdf/backend/sdl2/SDLPlatformFactory.h>
 #include <mgdf/data/json/JsonDataParser.h>
+#include <mgdf/engine/core/Engine.h>
 
 #include "moving_square_scene.h"
 
@@ -113,7 +106,10 @@ int main()
 
     mgdf::Engine engine{
         platform, parser,
-        mgdf::WindowSettings{ .width = 800, .height = 600, .title = "Moving Square" }
+        mgdf::WindowSettings{
+            .width = 800, .height = 600,
+            .title = "Moving Square"
+        }
     };
 
     engine.scenes().push<MovingSquareScene>();
@@ -130,11 +126,8 @@ int main()
 | Scenes register components, add systems, spawn entities | Your project |
 | ECS runtime, `View`, `World`, `EventBus` | `mgdf::domain` / `mgdf::engine` |
 
-The **only** things MGDF provides here are `World`, `View`, `System`,
-`Scene`, `Engine`. Everything else is yours. That is why `mgdf::domain` stays
-pure and reusable.
+The **only** things MGDF provides here are `World`, `View`, `System`, `Scene`, `Engine`. Everything else belongs to the game developer. That is why `mgdf::domain` stays pure and reusable.
 
 ## Next
 
-- [Layered Architecture](../architecture/layered-design.md) — understand why
-  this separation exists.
+- [Layered Architecture](../architecture/layered-design.md) — understand why this separation exists.

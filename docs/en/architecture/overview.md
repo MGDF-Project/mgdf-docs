@@ -16,7 +16,14 @@ The **ECS runtime**. Entities are IDs; components live in storages; `World` brin
 
 ### `mgdf::engine`
 
-The **machinery of a 2D game loop**: scenes, systems, event bus, input, render queue, draw commands, value objects (`Position`, `Color`, `Rectangle`, `Camera2D`), and **interfaces** (`IRenderer`, `IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture`, …). The engine **defines contracts** and delegates fulfilling them to the backend.
+The **machinery of a 2D game loop**: scenes, systems, event bus, input, render queue, draw commands, and **interfaces** (`IRenderer`, `IWindow`, `IPlatformFactory`, `DataParser`, `IFont`, `ITexture`, …).
+
+The engine also provides the small types used throughout the API, organized into two submodules:
+
+- **`mgdf::engine::primitives`** — `Position`, `Dimension2D`, `Rectangle`, `Circle`, `AABB`, `Polygon`, `Corners`, `Color`. Trivial structs with no dependencies beyond the standard library.
+- **`mgdf::engine::value_objects`** — `Viewport`, `RenderContext`, `Camera2D`, `WindowSettings`. Engine-scoped objects with more structure.
+
+The engine **defines contracts** and delegates fulfilling them to the backend.
 
 ### `mgdf::backend::sdl2` and `mgdf::data::json`
 

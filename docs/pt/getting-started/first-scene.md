@@ -1,21 +1,17 @@
 # Primeira Cena
 
-No [Hello World](hello-world.md) você criou uma janela. Agora vamos adicionar
-**estado**: seus próprios componentes, um sistema que os atualiza e uma cena
-que orquestra os dois. É o caminho mais curto para entender o ECS do MGDF.
+No [Hello World](hello-world.md) você criou uma janela simples. Agora vamos adicionar um **estado**: seus próprios componentes, um sistema que os atualiza e uma cena que orquestra os dois. É o caminho mais curto para entender o ECS do MGDF.
 
-## O plano
+## O que será feito
 
 1. Declarar dois componentes: `PositionComponent` e `VelocityComponent`.
 2. Declarar um `MovementSystem` que lê os dois e atualiza a posição.
-3. Criar uma `MovingSquareScene` que registra os componentes e instancia uma
-   entidade.
+3. Criar uma `MovingSquareScene` que registra os componentes e instancia uma entidade.
 4. Plugar tudo no `Engine` do tutorial anterior.
 
 ## Componentes
 
-Componentes no MGDF são structs simples. **O framework não fornece nenhum** —
-você declara os que o seu jogo precisa.
+Componentes no MGDF são structs simples. **O framework não fornece nenhum** — você declara os que o seu jogo precisa.
 
 ```cpp
 // components.h
@@ -23,10 +19,7 @@ você declara os que o seu jogo precisa.
 
 #include <mgdf/engine/primitives/Position.h>
 
-struct PositionComponent
-{
-    mgdf::Position value;
-};
+struct PositionComponent { mgdf::Position value; };
 
 struct VelocityComponent
 {
@@ -100,9 +93,9 @@ public:
 
 ```cpp
 // main.cpp
-#include <mgdf/engine/core/Engine.h>
 #include <mgdf/backend/sdl2/SDLPlatformFactory.h>
 #include <mgdf/data/json/JsonDataParser.h>
+#include <mgdf/engine/core/Engine.h>
 
 #include "moving_square_scene.h"
 
@@ -113,7 +106,10 @@ int main()
 
     mgdf::Engine engine{
         platform, parser,
-        mgdf::WindowSettings{ .width = 800, .height = 600, .title = "Moving Square" }
+        mgdf::WindowSettings{
+            .width = 800, .height = 600,
+            .title = "Moving Square"
+        }
     };
 
     engine.scenes().push<MovingSquareScene>();
@@ -130,11 +126,8 @@ int main()
 | Cenas registram componentes, adicionam sistemas, instanciam entidades | Seu projeto |
 | Runtime ECS, `View`, `World`, `EventBus` | `mgdf::domain` / `mgdf::engine` |
 
-As **únicas** coisas que o MGDF fornece aqui são `World`, `View`, `System`,
-`Scene`, `Engine`. Todo o resto é seu. É por isso que `mgdf::domain` permanece
-puro e reutilizável.
+As **únicas** coisas que o MGDF fornece aqui são `World`, `View`, `System`, `Scene`, `Engine`. Todo o resto pertence ao desenvolvedor do jogo. É por isso que `mgdf::domain` permanece puro e reutilizável.
 
 ## Próximo
 
-- [Arquitetura em Camadas](../architecture/layered-design.md) — entenda por que
-  essa separação existe.
+- [Arquitetura em Camadas](../architecture/layered-design.md) — entenda por que essa separação existe.

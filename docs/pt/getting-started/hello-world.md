@@ -1,15 +1,12 @@
 # Hello World
 
-Este tutorial cria um projeto mínimo que usa `mgdf::engine` com o backend SDL2.
-Ao final, você terá uma janela que abre, roda uma cena e fecha sob demanda —
-usando **somente** abstrações do MGDF.
+Este tutorial cria um projeto mínimo que usa `mgdf::engine` com o backend SDL2. Ao final, você terá uma janela que abre, roda uma cena e fecha sob demanda — usando **somente** abstrações do MGDF.
 
 ## Pré-requisitos
 
 - CMake ≥ 3.20
 - Compilador C++20
-- `mgdf`, `mgdf-backend-sdl2` e `mgdf-data-json` instalados
-  (veja [Instalação](installation.md))
+- `mgdf`, `mgdf-backend-sdl2` e `mgdf-data-json` instalados (veja [Instalação](installation.md))
 
 ## Estrutura do projeto
 
@@ -57,10 +54,7 @@ class HelloScene : public mgdf::Scene
 public:
     explicit HelloScene(mgdf::EventBus& bus) : mgdf::Scene(bus) {}
 
-    void init() override
-    {
-        std::cout << "HelloScene inicializada\n";
-    }
+    void init() override { std::cout << "HelloScene inicializada\n"; }
 
     void update(float deltaTime) override
     {
@@ -75,8 +69,7 @@ int main()
     mgdf::data::json::JsonDataParser      parser;
 
     mgdf::WindowSettings settings{
-        .width  = 800,
-        .height = 600,
+        .width  = 800, .height = 600,
         .title  = "Hello MGDF"
     };
 
@@ -90,14 +83,10 @@ int main()
 
 ## O que acontece
 
-1. `SDLPlatformFactory` implementa `mgdf::IPlatformFactory` (definida em
-   `mgdf::engine`). Ela sabe criar janela, renderer, fontes, etc., usando SDL2.
-2. `JsonDataParser` implementa `mgdf::DataParser`. Sabe transformar arquivos JSON
-   em árvores de `DataNode`.
-3. `mgdf::Engine` recebe **apenas interfaces**. Não inclui nenhum header da SDL2
-   e não sabe o que é JSON.
-4. Ao chamar `engine.run()`, a engine entra no loop principal e conduz a
-   `HelloScene` via `update(deltaTime)`.
+1. `SDLPlatformFactory` implementa `mgdf::IPlatformFactory` (definida em `mgdf::engine`). Ela sabe criar janela, renderer, fontes, etc., usando SDL2.
+2. `JsonDataParser` implementa `mgdf::DataParser`. Sabe transformar arquivos JSON em árvores de `DataNode`.
+3. `mgdf::Engine` recebe **apenas interfaces**. Não inclui nenhum header da SDL2 e não sabe o que é JSON.
+4. Ao chamar `engine.run()`, a engine entra no loop principal e conduz a `HelloScene` via `update(deltaTime)`.
 
 ## Por que não `#include <SDL.h>`?
 
@@ -110,8 +99,7 @@ mgdf::backend::raylib::RaylibPlatformFactory platform;
 mgdf::Engine engine{ platform, parser, settings };
 ```
 
-O resto do código não muda. Essa é a arquitetura **ports-and-adapters** na
-prática.
+O resto do código não muda. Essa é a arquitetura **Ports & Adapters** na prática.
 
 ## Próximo
 
