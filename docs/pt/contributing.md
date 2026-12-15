@@ -1,13 +1,10 @@
 # Contribuindo
 
-Obrigado pelo interesse em melhorar o MGDF. Este guia explica como o projeto
-está organizado entre repositórios, como construir e testar localmente, e
-quais convenções seguir ao enviar mudanças.
+Obrigado pelo interesse em melhorar o MGDF. Este guia explica os repositórios do projeto estão organizados, como construir e testar o framework localmente, e quais convenções seguir ao enviar mudanças.
 
 ## Estrutura de repositórios
 
-O MGDF é dividido em quatro repositórios sob a organização
-[**MGDF-Project**](https://github.com/MGDF-Project):
+O MGDF é dividido em quatro repositórios sob a organização [**MGDF-Project**](https://github.com/MGDF-Project):
 
 | Repositório | Propósito |
 |-------------|-----------|
@@ -16,8 +13,7 @@ O MGDF é dividido em quatro repositórios sob a organização
 | [`mgdf-data-json`](https://github.com/MGDF-Project/mgdf-data-json) | Implementação nlohmann/json de `DataParser` |
 | [`mgdf-docs`](https://github.com/MGDF-Project/mgdf-docs) | Este site de documentação (você está aqui) |
 
-Se estiver em dúvida sobre onde uma mudança pertence, veja
-[Arquitetura — Visão Geral](architecture/overview.md). A regra geral:
+Se tiver dúvidas sobre onde uma mudança pertence, veja [Arquitetura — Visão Geral](architecture/overview.md). A regra geral é a seguinte:
 
 > Se depende de SDL2 → `mgdf-backend-sdl2`.
 > Se depende de nlohmann → `mgdf-data-json`.
@@ -43,9 +39,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Os mesmos comandos funcionam para `mgdf-backend-sdl2` e `mgdf-data-json`. Os
-backends adicionalmente requerem SDL2 (no Windows, SDL2 é empacotada; no
-Linux/macOS, instale pelo seu gerenciador de pacotes ou `vcpkg`).
+Os mesmos comandos funcionam para `mgdf-backend-sdl2` e `mgdf-data-json`. Os backends adicionalmente requerem SDL2 (no Windows, SDL2 é empacotada; no Linux/macOS, instale pelo seu gerenciador de pacotes ou `vcpkg`).
 
 ## Construindo a documentação localmente
 
@@ -66,8 +60,7 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Abra `http://localhost:8000` (inglês) e `http://localhost:8000/pt/`
-(português). Mudanças em `docs/en/` ou `docs/pt/` recarregam automaticamente.
+Abra `http://localhost:8000` (versão em inglês inglês) e `http://localhost:8000/pt/` (versão em português). Mudanças em `docs/en/` ou `docs/pt/` recarregam automaticamente.
 
 Antes de submeter um PR ao `mgdf-docs`, valide com:
 
@@ -75,21 +68,16 @@ Antes de submeter um PR ao `mgdf-docs`, valide com:
 mkdocs build --strict
 ```
 
-Isso falha em links quebrados, entradas de nav ausentes e qualquer warning de
-i18n.
+Isso falha em links quebrados, entradas de nav ausentes e qualquer warning de i18n.
 
 ## Estilo de código
 
 - **C++20**, sem extensões (`-std=c++20`, não `gnu++20`).
-- **Formatação**: clang-format (o repositório inclui um `.clang-format`).
-  Rode `clang-format -i <arquivo>` antes de commitar.
-- **Nomenclatura**: `PascalCase` para tipos, `camelCase` para métodos e
-  variáveis, `kConstantName` para constantes, `m_member` para membros privados.
+- **Formatação**: clang-format (o repositório inclui um `.clang-format`). Rode `clang-format -i <arquivo>` antes de commitar.
+- **Nomenclatura**: `PascalCase` para tipos (classes, structs, enums, aliases); `camelCase` para métodos, variáveis locais, parâmetros e campos públicos; `UPPER_SNAKE_CASE` para constantes globais e `static constexpr`; membros privados (atributos e métodos) declarados em `camelCase` sem prefixo e acessados obrigatoriamente via `this->` dentro da classe (a lista de inicialização de construtores é exceção natural da sintaxe da linguagem).
 - **Headers**: `#pragma once` (não include guards).
-- **Includes**: ordenados, agrupados por (próprio header, projeto, terceiros,
-  std).
-- **Namespaces**: tudo sob `mgdf::` ou `mgdf::backend::<nome>` /
-  `mgdf::data::<formato>`. Sem `using namespace` em headers.
+- **Includes**: ordenados, agrupados por (próprio header, projeto, terceiros, std).
+- **Namespaces**: tudo sob `mgdf::` ou `mgdf::backend::<nome>` / `mgdf::data::<formato>`. Sem `using namespace` em headers.
 
 `.clang-format` de exemplo (já no repositório):
 
@@ -102,7 +90,7 @@ AccessModifierOffset: -4
 
 ## Mensagens de commit
 
-O MGDF usa [Conventional Commits](https://www.conventionalcommits.org/):
+Os commits feitos nos repositórios MGDF usam [Conventional Commits](https://www.conventionalcommits.org/pt-br/):
 
 ```
 <tipo>(<escopo>): <descrição curta>
@@ -124,7 +112,7 @@ Tipos permitidos:
 | `build` | Mudanças no sistema de build ou dependências |
 | `chore` | Tarefas de manutenção |
 
-Escopo é opcional mas encorajado. Exemplos:
+Escopo é opcional, mas encorajado. Aqui estão alguns exemplos:
 
 ```
 feat(engine): add Scene::onResume hook
@@ -133,30 +121,23 @@ docs(architecture): clarify ports-and-adapters diagram
 test(backend-sdl2): cover window resize path
 ```
 
-Commits são validados por um check de CI. Commits não convencionais falham no
-PR.
+Commits são validados por uma checagem de CI, e os não convencionais falham no PR.
 
 ## Checklist de pull request
 
-Antes de abrir um PR:
+Faça a checagem abaixo antes de abrir um PR:
 
 - [ ] O código compila localmente em Debug e Release
 - [ ] `ctest` passa (ou `ctest --test-dir build` para o pacote tocado)
 - [ ] Novas features têm ao menos um teste
 - [ ] Mudanças de API pública estão documentadas no `CHANGELOG.md` do pacote
-- [ ] Se você adicionou um header público, ele tem `#pragma once` e está sob
-      o caminho `include/mgdf/...` correto
-- [ ] Se a mudança afeta arquitetura, um novo ADR é proposto em
-      `mgdf-docs/docs/pt/decisions/` (e sua tradução `.en`)
+- [ ] Se você adicionou um header público, ele tem `#pragma once` e está sob o caminho `include/mgdf/...` correto
+- [ ] Se a mudança afeta arquitetura, um novo ADR é proposto em `mgdf-docs/docs/pt/decisions/` (e sua tradução `.en`)
 - [ ] `mkdocs build --strict` passa se você tocou em `mgdf-docs`
-
-PRs são revisados em alguns dias. PRs pequenos e focados são mesclados mais
-rápido que os grandes.
 
 ## Adicionando um ADR
 
-ADRs vivem em `mgdf-docs/docs/{en,pt}/decisions/`. Para propor uma nova
-decisão:
+ADRs são registros de decisões arquiteturias que vivem em `mgdf-docs/docs/{en,pt}/decisions/`. Para propor uma nova decisão:
 
 1. Copie o ADR mais recente como template (ex.: `004-engine-value-objects.md`).
 2. Renomeie para `NNN-titulo-curto.md` onde `NNN` é o próximo número livre.
@@ -164,38 +145,26 @@ decisão:
 4. Adicione a entrada em `mkdocs.yml` em `nav > Decisions`.
 5. Envie as versões em inglês e português.
 
-ADRs são **imutáveis** após merge. Se uma decisão for revertida depois, escreva
-um novo ADR que a substitui (e marque o antigo com `Status: Substituído`). Não
-edite ADRs históricos.
+ADRs são **imutáveis** após merge. Se uma decisão for revertida depois, escreva um novo ADR que a substitui (e marque o antigo com `Status: Substituído`). Não edite ADRs históricos.
 
 ## Adicionando uma nova abreviação
 
-Se você introduzir um acrônimo ou sigla usada nos docs, adicione-a a
-`includes/abbreviations.md` (na raiz de `mgdf-docs`). O arquivo é
-automaticamente anexado a toda página via `pymdownx.snippets`, então a
-definição aparece como tooltip ao passar o mouse onde ela ocorrer.
+Se você introduzir um acrônimo ou sigla usada nos docs, adicione-a a `includes/abbreviations.md` (na raiz de `mgdf-docs`). O arquivo é automaticamente anexado a toda página via `pymdownx.snippets`, então a definição aparece como tooltip ao passar o mouse onde ela ocorrer.
 
 ```markdown
 *[SUA_SIGLA]: Significado completo
 ```
 
-Case-sensitive. Não adicione entradas que aparecem só uma ou duas vezes nos
-docs.
+Case-sensitive. Não adicione entradas que aparecem só uma ou duas vezes nos docs.
 
 ## Estilo de escrita (docs)
 
-- **Voz**: segunda pessoa, presente ("você roda", não "o usuário roda").
-- **Títulos**: caixa de frase (`## Instalando SDL2`, não
-  `## Instalando SDL 2`).
+- **Voz**: segunda ou terceira pessoa, presente; prefira a segunda pessoa
+- **Títulos**: caixa de frase (`## Instalando SDL2`, não `## Instalando SDL 2`).
 - **Blocos de código**: sempre declare a linguagem (`cpp`, `cmake`, `bash`, …).
-- **Links**: URLs absolutas para links entre repositórios
-  (`https://github.com/...`), caminhos relativos para links dentro dos docs
-  (`../architecture/overview.md`).
-- **Sem imagens** a menos que estritamente necessário. Diagramas em ASCII são
-  preferidos.
-- **Traduções**: o PT não é tradução literal — adapte o idioma e o fluxo de
-  fala, preservando a precisão técnica. Na dúvida, mantenha termos em inglês
-  que são padrão de indústria (ex.: "backend", "ECS", "SDL2").
+- **Links**: URLs absolutas para links entre repositórios (`https://github.com/...`), caminhos relativos para links dentro dos docs (`../architecture/overview.md`).
+- **Imagens:** diagramas e outras ilustrações para fins didáticos podem ser usadas com caminhos relativos. Armazene as imagens na pasta (`assets/images`) de cada língua suportada, ou então na pasta global (`..docs/assets/images`) caso a imagem não varie de acordo com a língua do texto.
+- **Traduções**: o PT não é tradução literal — adapte o idioma e o fluxo de fala, preservando a precisão técnica. Na dúvida, mantenha termos em inglês que são padrão de indústria (ex.: "backend", "ECS", "SDL2").
 
 ## Reportando bugs
 
@@ -203,14 +172,11 @@ Abra uma issue no repositório relevante. Inclua:
 
 - O pacote e a versão (`mgdf-core`, `mgdf-backend-sdl2`, etc.).
 - SO, compilador e versão do CMake.
-- Um exemplo mínimo reprodutível (um `.cpp` curto e um CMakeLists de uma
-  linha).
+- Um exemplo mínimo reprodutível (um `.cpp` curto e um CMakeLists de uma linha).
 - Comportamento esperado vs. obtido.
 
-Para bugs sensíveis à segurança, envie email ao mantenedor diretamente em vez
-de abrir uma issue pública.
+Para bugs sensíveis à segurança, envie email ao mantenedor diretamente em vez de abrir uma issue pública.
 
 ## Licença
 
-Ao contribuir, você concorda que suas contribuições serão licenciadas sob a
-[Licença MIT](https://opensource.org/licenses/MIT), igual ao restante do MGDF.
+Ao contribuir, você concorda que suas contribuições serão licenciadas sob a [Licença MIT](https://opensource.org/licenses/MIT), que é válida para todos os diretórios do MGDF.

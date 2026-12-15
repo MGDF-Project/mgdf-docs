@@ -1,16 +1,12 @@
 # MGDF — Macri Game Development Framework
 
-> Framework C++20 for 2D game development, built on a layered architecture with
-> pure ECS, ports-and-adapters, and value objects centralized in the engine.
+> C++20 framework for 2D game development, built on a layered architecture with pure ECS, ports-and-adapters, and value objects centralized in the engine.
 
 ## Why MGDF?
 
-- **Pure domain**: the `mgdf::domain` layer does not know even `Position`, SDL
-  or JSON. Compiles with `g++ -std=c++20` without external dependencies.
-- **Ports & Adapters**: `IRenderer`, `IWindow`, `IPlatformFactory`,
-  `DataParser` are interfaces. SDL2 and JSON are optional implementations.
-- **Per-project choice**: link only what you need — `mgdf::engine` alone, or
-  with `mgdf::backend::sdl2` + `mgdf::data::json`.
+- **Pure domain**: the `mgdf::domain` layer knows nothing about value objects such as `Position` or external dependencies. It compiles with a bare `g++ -std=c++20` toolchain.
+- **Ports & Adapters**: `IRenderer`, `IWindow`, `IPlatformFactory`, and `DataParser` are interfaces. SDL2 and JSON are optional implementations.
+- **Per-project choice**: link only what you need — `mgdf::engine` alone, or together with `mgdf::backend::sdl2` + `mgdf::data::json`.
 
 ## Packages
 

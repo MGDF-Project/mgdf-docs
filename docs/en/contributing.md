@@ -1,13 +1,10 @@
 # Contributing
 
-Thank you for your interest in improving MGDF. This guide explains how the
-project is organized across repositories, how to build and test locally, and
-what conventions to follow when submitting changes.
+Thank you for your interest in improving MGDF. This guide explains how the project repositories are organized, how to build and test the framework locally, and which conventions to follow when submitting changes.
 
 ## Repository structure
 
-MGDF is split into four repositories under the
-[**MGDF-Project**](https://github.com/MGDF-Project) organization:
+MGDF is split into four repositories under the [**MGDF-Project**](https://github.com/MGDF-Project) organization:
 
 | Repository | Purpose |
 |-----------|---------|
@@ -16,8 +13,7 @@ MGDF is split into four repositories under the
 | [`mgdf-data-json`](https://github.com/MGDF-Project/mgdf-data-json) | nlohmann/json implementation of `DataParser` |
 | [`mgdf-docs`](https://github.com/MGDF-Project/mgdf-docs) | This documentation site (you are here) |
 
-If you are unsure where a change belongs, see
-[Architecture — Overview](architecture/overview.md). The general rule:
+If you are unsure where a change belongs, see [Architecture — Overview](architecture/overview.md). The general rule is:
 
 > If it depends on SDL2 → `mgdf-backend-sdl2`.
 > If it depends on nlohmann → `mgdf-data-json`.
@@ -43,9 +39,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The same commands work for `mgdf-backend-sdl2` and `mgdf-data-json`. The
-backends additionally require SDL2 (on Windows, SDL2 is bundled; on
-Linux/macOS, install via your package manager or `vcpkg`).
+The same commands work for `mgdf-backend-sdl2` and `mgdf-data-json`. The backends additionally require SDL2 (on Windows, SDL2 is bundled; on Linux/macOS, install it via your package manager or `vcpkg`).
 
 ## Building the documentation locally
 
@@ -66,8 +60,7 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Open `http://localhost:8000` (English) and `http://localhost:8000/pt/`
-(Portuguese). Changes to `docs/en/` or `docs/pt/` reload automatically.
+Open `http://localhost:8000` (English version) and `http://localhost:8000/pt/` (Portuguese version). Changes to `docs/en/` or `docs/pt/` reload automatically.
 
 Before submitting a PR to `mgdf-docs`, validate with:
 
@@ -80,14 +73,11 @@ This fails on broken links, missing nav entries, and any i18n warnings.
 ## Code style
 
 - **C++20**, no extensions (`-std=c++20`, not `gnu++20`).
-- **Formatting**: clang-format (the repository ships a `.clang-format`).
-  Run `clang-format -i <file>` before committing.
-- **Naming**: `PascalCase` for types, `camelCase` for methods and variables,
-  `kConstantName` for constants, `m_member` for private members.
+- **Formatting**: clang-format (the repository ships a `.clang-format`). Run `clang-format -i <file>` before committing.
+- **Naming**: `PascalCase` for types (classes, structs, enums, aliases); `camelCase` for methods, local variables, parameters, and public fields; `UPPER_SNAKE_CASE` for global constants and `static constexpr`; private members (fields and methods) use `camelCase` without a prefix and must be accessed via `this->` inside the class (constructor member initializer lists are a natural exception to the language syntax).
 - **Headers**: `#pragma once` (not include guards).
 - **Includes**: sorted, grouped by (own header, project, third-party, std).
-- **Namespaces**: everything under `mgdf::` or `mgdf::backend::<name>` /
-  `mgdf::data::<format>`. No `using namespace` in headers.
+- **Namespaces**: everything under `mgdf::` or `mgdf::backend::<name>` / `mgdf::data::<format>`. No `using namespace` in headers.
 
 Example `.clang-format` (already in the repo):
 
@@ -100,7 +90,7 @@ AccessModifierOffset: -4
 
 ## Commit messages
 
-MGDF uses [Conventional Commits](https://www.conventionalcommits.org/):
+Commits in MGDF repositories use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
 <type>(<scope>): <short description>
@@ -131,7 +121,7 @@ docs(architecture): clarify ports-and-adapters diagram
 test(backend-sdl2): cover window resize path
 ```
 
-Commits are validated by a CI check. Non-conventional commits fail the PR.
+Commits are validated by a CI check, and non-conventional commits fail the PR.
 
 ## Pull request checklist
 
@@ -141,19 +131,13 @@ Before opening a PR:
 - [ ] `ctest` passes (or `ctest --test-dir build` for the package you touched)
 - [ ] New features have at least one test
 - [ ] Public API changes are documented in the package's `CHANGELOG.md`
-- [ ] If you added a public header, it has a `#pragma once` and is under the
-      correct `include/mgdf/...` path
-- [ ] If the change affects architecture, a new ADR is proposed in
-      `mgdf-docs/docs/en/decisions/` (and its `.pt` translation)
+- [ ] If you added a public header, it has a `#pragma once` and is under the correct `include/mgdf/...` path
+- [ ] If the change affects architecture, a new ADR is proposed in `mgdf-docs/docs/pt/decisions/` (and its `.en` translation)
 - [ ] `mkdocs build --strict` passes if you touched `mgdf-docs`
-
-PRs are reviewed within a few days. Small, focused PRs get merged faster than
-large ones.
 
 ## Adding an ADR
 
-Architecture Decision Records live in `mgdf-docs/docs/{en,pt}/decisions/`.
-To propose a new decision:
+ADRs are records of architectural decisions that live in `mgdf-docs/docs/{en,pt}/decisions/`. To propose a new decision:
 
 1. Copy the most recent ADR as a template (e.g., `004-engine-value-objects.md`).
 2. Rename it `NNN-short-title.md` where `NNN` is the next free number.
@@ -161,16 +145,11 @@ To propose a new decision:
 4. Add the entry to `mkdocs.yml` under `nav > Decisions`.
 5. Submit both the English and Portuguese versions.
 
-ADRs are **immutable** once merged. If a decision is later reversed, write a
-new ADR that supersedes it (and mark the old one `Status: Superseded`). Do not
-edit historical ADRs.
+ADRs are **immutable** after merging. If a decision is later reversed, write a new ADR that supersedes it (and mark the old one `Status: Superseded`). Do not edit historical ADRs.
 
 ## Adding a new abbreviation
 
-If you introduce an acronym or initialism used across the docs, add it to
-`includes/abbreviations.md` (at the root of `mgdf-docs`). The file is
-automatically appended to every page via `pymdownx.snippets`, so the
-definition will show as a tooltip on hover anywhere it appears.
+If you introduce an acronym or initialism used in the docs, add it to `includes/abbreviations.md` (at the root of `mgdf-docs`). The file is automatically appended to every page via `pymdownx.snippets`, so the definition appears as a tooltip when hovering over each occurrence.
 
 ```markdown
 *[YOUR_SIGLA]: Full Meaning
@@ -180,16 +159,12 @@ Case-sensitive. Do not add entries that appear only once or twice in the docs.
 
 ## Writing style (docs)
 
-- **Voice**: second person, present tense ("you run", not "the user runs").
+- **Voice**: second or third person, present tense; prefer second person.
 - **Headings**: sentence case (`## Installing SDL2`, not `## Installing SDL 2`).
 - **Code blocks**: always declare the language (`cpp`, `cmake`, `bash`, …).
-- **Links**: absolute URLs for cross-repo links
-  (`https://github.com/...`), relative paths for in-docs links
-  (`../architecture/overview.md`).
-- **No images** unless strictly necessary. ASCII diagrams preferred.
-- **Translations**: PT is not a literal translation — adapt idiom and idiom
-  flow while preserving technical accuracy. When in doubt, keep English terms
-  that are industry-standard (e.g., "backend", "ECS", "SDL2").
+- **Links**: absolute URLs for cross-repository links (`https://github.com/...`), relative paths for links within the docs (`../architecture/overview.md`).
+- **Images**: diagrams and other illustrations for educational purposes may use relative paths. Store images in the `assets/images` folder for each supported language, or in the shared folder (`..docs/assets/images`) if the image does not vary by the language of the text.
+- **Translations**: PT is not a literal translation — adapt the language and flow while preserving technical accuracy. When in doubt, keep English terms that are industry-standard (e.g., "backend", "ECS", "SDL2").
 
 ## Reporting bugs
 
@@ -197,13 +172,11 @@ Open an issue in the relevant repository. Include:
 
 - The package and version (`mgdf-core`, `mgdf-backend-sdl2`, etc.).
 - OS, compiler, and CMake version.
-- A minimal reproducing example (a short `.cpp` and a `.txt` CMakeLists).
+- A minimal reproducing example (a short `.cpp` and a one-line CMakeLists).
 - Expected vs. actual behavior.
 
-For security-sensitive bugs, email the maintainer directly instead of opening a
-public issue.
+For security-sensitive bugs, email the maintainer directly instead of opening a public issue.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the
-[MIT License](https://opensource.org/licenses/MIT), matching the rest of MGDF.
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://opensource.org/licenses/MIT), which applies to all MGDF directories.

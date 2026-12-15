@@ -71,10 +71,7 @@ to select the backend at compile time. Rejected because:
 - It scales poorly linearly: with N backends and M files, N × M combinations of code need to be tested.
 - It makes swapping backends at runtime (common in editors) impossible: the choice happens before the binary exists.
 
-> Include guards (`#ifndef HEADER_H` / `#define` / `#endif`) **are not** what
-> this alternative describes — they only prevent the same header from being
-> included twice and do not condition architecture. MGDF uses include guards in
-> every header, and this practice is orthogonal to this decision.
+> Include guards (`#ifndef HEADER_H` / `#define` / `#endif`) **are not** what this alternative describes — they only prevent the same header from being included twice and do not condition architecture. MGDF uses include guards in every header, and this practice is orthogonal to this decision.
 
 ## Enforcement
 
