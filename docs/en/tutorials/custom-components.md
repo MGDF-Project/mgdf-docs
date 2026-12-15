@@ -1,13 +1,11 @@
 # Custom Components
 
-Components are the **data** side of ECS. In MGDF, they are plain C++ structs
-that you define in your own project. This tutorial shows how to design
-components that are cohesive, composable, and easy to debug.
+Components are the **data** side of ECS. In MGDF, they are plain C++ structs that you define in your own project. This tutorial shows how to design components that are cohesive, composable, and easy to debug.
 
 ## Rules for a good component
 
 1. **Plain struct**: no methods (or only trivial helpers like `bool isDead()`).
-2. **One concern**: `PositionComponent` holds position, not position + health.
+2. **One responsibility**: `PositionComponent` holds ONLY position. Other information, such as velocity and health, has its own components.
 3. **Self-contained**: does not reference other components directly.
 4. **Trivially copyable** when possible: avoids lifetime surprises.
 5. **Registered** with the `ComponentManager` before use.
@@ -20,18 +18,14 @@ components that are cohesive, composable, and easy to debug.
 
 #include <mgdf/engine/primitives/Position.h>
 
-struct PositionComponent
-{
-    mgdf::Position value;
-};
+struct PositionComponent { mgdf::Position value; };
 ```
 
-That is all. No constructor, no getters, no setters. Just data.
+That is the ideal component. No constructor, getters, or setters. Just data.
 
 ## Using a component
 
-Components must be registered on the `ComponentManager` of the `World` you are
-using. Register once, at scene startup (typically in `Scene::init()`):
+Components must be registered on the `ComponentManager` of the `World` you are using. Register once, at scene startup (typically in `Scene::init()`):
 
 ```cpp
 void MyScene::init()
@@ -42,15 +36,15 @@ void MyScene::init()
 }
 ```
 
-Once registered, you can add them to entities:
+Once registered, these components are recognized by the ECS world. You can then add them to entities:
 
 ```cpp
 auto& entities = this->world().entities();
-auto& comp     = this->world().components();
+auto& comp = this->world().components();
 
 Entity e = entities.create();
-comp.add<PositionComponent>(e, PositionComponent{ {100.f, 200.f} });
-comp.add<VelocityComponent>(e, VelocityComponent{ {10.f, 0.f} });
+comp.add<PositionComponent>(e, PositionComponent{{100.f, 200.f}});
+comp.add<VelocityComponent>(e, VelocityComponent{{10.f, 0.f}});
 ```
 
 And read them back:
@@ -71,22 +65,18 @@ if (comp.has<PositionComponent>(e))
 
 struct HealthComponent
 {
-    int current = 100;
-    int max     = 100;
+    int current = 100, max = 100;
 
-    bool isDead() const { return current <= 0; }   // trivial helper is fine
-    float ratio()  const { return max > 0 ? static_cast<float>(current) / max : 0.f; }
+    bool isDead() const { return this->current <= 0; } // trivial helper; acceptable
+    float ratio() const { return this->max > 0 ? static_cast<float>(this->current) / this->max : 0.f; }
 };
 ```
 
-The helper methods are fine because they operate only on the component's own
-data. Anything that touches another component (or the world) belongs to a
-system.
+Helper methods are acceptable because they do not represent behavior, that is, they do not take on the role of systems. Anything that actually modifies another component (or the world) belongs in a system.
 
 ## Component configuration via JSON
 
-If your components are configured from asset files, keep the **value object**
-separate from the **runtime component**. Example:
+If your components are configured from asset files, keep the **value object** separate from the **runtime component**. Example:
 
 ```cpp
 // value_objects/character_definition.h
@@ -100,31 +90,21 @@ struct CharacterDefinition
 
 ```cpp
 // components/health_component.h
-struct HealthComponent
-{
-    int current = 100;
-    int max     = 100;
-};
+struct HealthComponent { int current = 100, max = 100; };
 ```
 
-A loader reads the JSON into a `CharacterDefinition` and then fills the
-components:
+A loader reads the JSON into a `CharacterDefinition`, fills the associated components, and assigns them to entities:
 
 ```cpp
 HealthComponent health{ def.maxHealth, def.maxHealth };
 comp.add<HealthComponent>(entity, health);
 ```
 
-Why separate? Because `CharacterDefinition` is a **deserialization model** — it
-contains all the fields the designer put in the file. `HealthComponent` is a
-**runtime model** — it contains only what the game loop needs. Merging them
-would tie the file format to the runtime, and every schema change would ripple
-through systems.
+Why separate? Because `CharacterDefinition` is a **deserialization model** — it contains all the fields the designer put in the file. `HealthComponent` is a **runtime model** — it contains only what the game loop needs. Merging them would tie the file format to the runtime, and every schema change would ripple through systems.
 
 ## Common component categories
 
-These are not MGDF types — they are patterns you will likely reinvent in every
-2D game.
+These are not MGDF types, but they are useful patterns to reuse or at least reinvent in a 2D game.
 
 ### Transform / positioning
 
@@ -145,17 +125,14 @@ struct SpriteComponent
     bool flipX = false;
 };
 
-struct TintComponent
-{
-    mgdf::Color color;
-};
+struct TintComponent { mgdf::Color color; };
 ```
 
 ### Gameplay
 
 ```cpp
-struct HealthComponent  { int current, max; };
-struct DamageComponent  { int amount; };
+struct HealthComponent { int current, max; };
+struct DamageComponent { int amount; };
 struct InvulnerableComponent { float remainingSeconds; };
 
 // Tags: components with no data at all, used only for filtering
@@ -166,8 +143,9 @@ struct EnemyTag  {};
 **Tags** are a common trick. A struct with no fields still works as a marker:
 
 ```cpp
-auto view = mgdf::View<EnemyTag, PositionComponent>(world.components());
-for (auto [e, tag, pos] : view) { /* all enemies with position */ }
+auto& comp = world.components();
+auto view = mgdf::View<EnemyTag, PositionComponent>(comp);
+for (auto [e, tag, pos] : view) { /* enemies with position */ }
 ```
 
 ### UI (if you build HUD widgets)
@@ -176,8 +154,7 @@ for (auto [e, tag, pos] : view) { /* all enemies with position */ }
 struct UILayoutMetricsComponent
 {
     mgdf::Dimension2D size;
-    mgdf::Position    anchor;
-    mgdf::Position    pivot;
+    mgdf::Position anchor, pivot;
 };
 
 struct UITextComponent
@@ -199,9 +176,7 @@ struct BadComponent
 };
 ```
 
-Components must not reference the `World`. If they do, they break ECS
-semantics: storage has to manage lifetimes, serialization gets impossible, and
-iteration becomes unsafe.
+Components must not reference the `World`. If they do, they break ECS semantics: storage has to manage lifetimes, serialization gets impossible, and iteration becomes unsafe.
 
 ### ❌ Component storing logic
 
@@ -212,8 +187,7 @@ struct BadComponent
 };
 ```
 
-If it walks, it is a system. Only trivial read-only helpers belong in a
-component.
+If it updates data, it is behavior. **Behaviors are managed by systems**. Only trivial read helpers belong in a component.
 
 ### ❌ Component that duplicates another
 
@@ -222,7 +196,7 @@ struct PositionComponent { float x, y; };
 struct WorldPositionComponent { float x, y; };   // why two?
 ```
 
-If two components always change together, merge them into one.
+If two components always change together, use one and discard the other.
 
 ### ❌ Inheritance
 
@@ -230,8 +204,7 @@ If two components always change together, merge them into one.
 struct CharacterComponent : HealthComponent { /* ... */ };   // no
 ```
 
-ECS favors composition. To express "this entity has health and is a character",
-attach two components to the same entity.
+ECS favors composition. To express "this entity has health and is a character", attach two components to the same entity.
 
 ## Checklist before merging a new component
 
