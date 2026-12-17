@@ -20,6 +20,10 @@ If you are unsure where a change belongs, see [Architecture — Overview](archit
 > If it is a port or pure C++ → `mgdf-core`.
 > If it is a guide, tutorial or ADR → `mgdf-docs`.
 
+## Development environment policy
+
+Docker is a local development convenience, not a framework dependency. `mgdf-docs` recommends Docker because it brings together several external tools; `mgdf-backend-sdl2` may offer it as an option to standardize dependencies. `mgdf-core` and `mgdf-data-json` do not require Docker. CI remains native in every repository. See [ADR 005 — Docker in Development Infrastructure](decisions/005-docker-development.md).
+
 ## Building the framework locally
 
 You need:
@@ -51,7 +55,27 @@ cd mgdf-docs
 git clone https://github.com/MGDF-Project/mgdf-core.git        ../mgdf-core
 git clone https://github.com/MGDF-Project/mgdf-backend-sdl2.git ../mgdf-backend-sdl2
 git clone https://github.com/MGDF-Project/mgdf-data-json.git   ../mgdf-data-json
+```
 
+### With Docker (recommended)
+
+With Docker Desktop installed, run this from the `mgdf-docs` root:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8000`. To validate without starting the server:
+
+```bash
+docker compose run --rm docs mkdocs build --strict
+```
+
+### Without Docker
+
+Requires Python 3.12+, Doxygen, and Graphviz installed on the host:
+
+```bash
 python -m venv .venv
 source .venv/bin/activate       # Linux/macOS
 # .venv\Scripts\activate        # Windows

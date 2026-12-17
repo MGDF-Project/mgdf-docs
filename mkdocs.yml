@@ -60,6 +60,31 @@ plugins:
           name: Português (Brasil)
           build: true
           site_name: "MGDF — Framework de Desenvolvimento de Jogos Macri"
+      nav_translations:
+        pt:
+          Home: Início
+          Getting Started: Primeiros Passos
+          Installation: Instalação
+          Hello World: Hello World
+          First Scene: Primeira Cena
+          Architecture: Arquitetura
+          Overview: Visão Geral
+          Layered Design: Design em Camadas
+          Ports & Adapters: Ports & Adapters
+          ECS Explained: ECS Explicado
+          Tutorials: Tutoriais
+          Custom Components: Componentes Personalizados
+          Custom System: Sistemas Personalizados
+          Custom Backend: Backend Personalizado
+          API Reference: Referência da API
+          Decisions: Decisões Arquiteturais
+          "ADR 001 — Pure Domain": "ADR 001 — Domínio Puro"
+          "ADR 002 — Ports & Adapters": "ADR 002 — Ports & Adapters"
+          "ADR 003 — JSON Separate from Backend": "ADR 003 — JSON Separado do Backend"
+          "ADR 004 — Engine Value Objects": "ADR 004 — Objetos de Valor na Engine"
+          "ADR 005 — Docker in Development Infrastructure": "ADR 005 — Docker na Infraestrutura de Desenvolvimento"
+          Changelog: Registro de Alterações
+          Contributing: Contribuindo
 
   - mkdoxy:
       projects:
@@ -100,9 +125,8 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets:
-    auto_append:
-      - includes/abbreviations.md
-  - attr_list
+      auto_append:
+        - includes/abbreviations.md
   - md_in_html
   - toc:
       permalink: true
@@ -133,26 +157,6 @@ nav:
       - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters.md
       - ADR 003 — JSON Separate from Backend: decisions/003-json-separate-from-backend.md
       - ADR 004 — Engine Value Objects: decisions/004-engine-value-objects.md
+      - ADR 005 — Docker in Development Infrastructure: decisions/005-docker-development.md
   - Changelog: changelog.md
   - Contributing: contributing.md
-
-nav_translations:
-  pt:
-    Home: Início
-    Getting Started: Primeiros Passos
-    Installation: Instalação
-    Hello World: Hello World
-    First Scene: Primeira Cena
-    Architecture: Arquitetura
-    Overview: Visão Geral
-    Layered Design: Design em Camadas
-    Ports & Adapters: Ports & Adapters
-    ECS Explained: ECS Explicado
-    Tutorials: Tutoriais
-    Custom Components: Componentes Personalizados
-    Custom System: Sistemas Personalizados
-    Custom Backend: Backend Personalizado
-    API Reference: Referência da API
-    Decisions: Decisões Arquiteturais
-    Changelog: Registro de Alterações
-    Contributing: Contribuindo

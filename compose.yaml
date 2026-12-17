@@ -1,0 +1,14 @@
+services:
+  docs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mgdf-docs:dev
+    working_dir: /workspace/mgdf-docs
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/workspace/mgdf-docs
+      - ../mgdf-core:/workspace/mgdf-core:ro
+      - ../mgdf-backend-sdl2:/workspace/mgdf-backend-sdl2:ro
+      - ../mgdf-data-json:/workspace/mgdf-data-json:ro

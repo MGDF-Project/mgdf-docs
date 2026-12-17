@@ -1,0 +1,21 @@
+{
+  "name": "MGDF Docs",
+  "dockerComposeFile": ["../compose.yaml"],
+  "service": "docs",
+  "workspaceFolder": "/workspace/mgdf-docs",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "MkDocs preview",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "yzhang.markdown-all-in-one",
+        "redhat.vscode-yaml"
+      ]
+    }
+  }
+}

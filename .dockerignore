@@ -1,0 +1,13 @@
+.venv/
+site/
+.cache/
+.git/
+.gitignore
+*.pyc
+__pycache__/
+docs/en/api/
+docs/pt/api/
+docs/en/changelog.md
+docs/pt/changelog.md
+.vscode/
+.idea/
