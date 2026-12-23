@@ -46,7 +46,6 @@ plugins:
 
   - i18n:
       docs_structure: folder
-      default_language: en
       reconfigure_material: true
       reconfigure_search: true
       fallback_to_default: true
@@ -60,54 +59,52 @@ plugins:
           name: Português (Brasil)
           build: true
           site_name: "MGDF — Framework de Desenvolvimento de Jogos Macri"
-      nav_translations:
-        pt:
-          Home: Início
-          Getting Started: Primeiros Passos
-          Installation: Instalação
-          Hello World: Hello World
-          First Scene: Primeira Cena
-          Architecture: Arquitetura
-          Overview: Visão Geral
-          Layered Design: Design em Camadas
-          Ports & Adapters: Ports & Adapters
-          ECS Explained: ECS Explicado
-          Tutorials: Tutoriais
-          Custom Components: Componentes Personalizados
-          Custom System: Sistemas Personalizados
-          Custom Backend: Backend Personalizado
-          API Reference: Referência da API
-          Decisions: Decisões Arquiteturais
-          "ADR 001 — Pure Domain": "ADR 001 — Domínio Puro"
-          "ADR 002 — Ports & Adapters": "ADR 002 — Ports & Adapters"
-          "ADR 003 — JSON Separate from Backend": "ADR 003 — JSON Separado do Backend"
-          "ADR 004 — Engine Value Objects": "ADR 004 — Objetos de Valor na Engine"
-          "ADR 005 — Docker in Development Infrastructure": "ADR 005 — Docker na Infraestrutura de Desenvolvimento"
-          Changelog: Registro de Alterações
-          Contributing: Contribuindo
+          nav_translations:
+            Home: Início
+            Getting Started: Primeiros Passos
+            Installation: Instalação
+            Hello World: Hello World
+            First Scene: Primeira Cena
+            Architecture: Arquitetura
+            Overview: Visão Geral
+            Layered Design: Design em Camadas
+            Ports & Adapters: Ports & Adapters
+            ECS Explained: ECS Explicado
+            Tutorials: Tutoriais
+            Custom Components: Componentes Personalizados
+            Custom System: Sistemas Personalizados
+            Custom Backend: Backend Personalizado
+            API Reference: Referência da API
+            Decisions: Decisões Arquiteturais
+            "ADR 001 — Pure Domain": "ADR 001 — Domínio Puro"
+            "ADR 002 — Ports & Adapters": "ADR 002 — Ports & Adapters"
+            "ADR 003 — JSON Separate from Backend": "ADR 003 — JSON Separado do Backend"
+            "ADR 004 — Engine Value Objects": "ADR 004 — Objetos de Valor na Engine"
+            "ADR 005 — Docker in Development Infrastructure": "ADR 005 — Docker na Infraestrutura de Desenvolvimento"
+            Changelog: Registro de Alterações
+            Contributing: Contribuindo
 
-  - mkdoxy:
-      projects:
-        mgdf-domain:
-          src-dir: ../mgdf-core/include/mgdf/domain
-          save-api: en/api/domain
-          full-doc: true
-          recursive: true
-        mgdf-engine:
-          src-dir: ../mgdf-core/include/mgdf/engine
-          save-api: en/api/engine
-          full-doc: true
-          recursive: true
-        mgdf-backend-sdl2:
-          src-dir: ../mgdf-backend-sdl2/include/mgdf/backend
-          save-api: en/api/backend-sdl2
-          full-doc: true
-          recursive: true
-        mgdf-data-json:
-          src-dir: ../mgdf-data-json/include/mgdf/data
-          save-api: en/api/data-json
-          full-doc: true
-          recursive: true
+  # mkdoxy fica desabilitado até termos (a) headers reais nos pacotes e
+  # (b) os nomes de opção corretos para a versão instalada (1.2.8).
+  # Veja a seção "Reativando o mkdoxy" abaixo para o procedimento.
+  # - mkdoxy:
+  #     projects:
+  #       mgdf-domain:
+  #         doxygen-source: ../mgdf-core/include/mgdf/domain
+  #         doxygen-api: en/api/domain
+  #         full-doc: true
+  #       mgdf-engine:
+  #         doxygen-source: ../mgdf-core/include/mgdf/engine
+  #         doxygen-api: en/api/engine
+  #         full-doc: true
+  #       mgdf-backend-sdl2:
+  #         doxygen-source: ../mgdf-backend-sdl2/include/mgdf/backend
+  #         doxygen-api: en/api/backend-sdl2
+  #         full-doc: true
+  #       mgdf-data-json:
+  #         doxygen-source: ../mgdf-data-json/include/mgdf/data
+  #         doxygen-api: en/api/data-json
+  #         full-doc: true
 
 markdown_extensions:
   - admonition
@@ -147,11 +144,12 @@ nav:
       - Custom Components: tutorials/custom-components.md
       - Custom System: tutorials/custom-system.md
       - Custom Backend: tutorials/custom-backend.md
-  - API Reference:
-      - mgdf::domain: api/domain/index.md
-      - mgdf::engine: api/engine/index.md
-      - mgdf::backend::sdl2: api/backend-sdl2/index.md
-      - mgdf::data::json: api/data-json/index.md
+  # API Reference é gerado pelo mkdoxy; descomente quando reativá-lo.
+  # - API Reference:
+  #     - mgdf::domain: api/domain/index.md
+  #     - mgdf::engine: api/engine/index.md
+  #     - mgdf::backend::sdl2: api/backend-sdl2/index.md
+  #     - mgdf::data::json: api/data-json/index.md
   - Decisions:
       - ADR 001 — Pure Domain: decisions/001-pure-domain.md
       - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters.md
