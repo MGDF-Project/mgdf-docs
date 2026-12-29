@@ -4,9 +4,7 @@ O MGDF é um **framework em camadas**. Cada camada tem uma única responsabilida
 
 ## As três camadas
 
-<img src="../assets/images/architecture-layers.svg"
-    alt="Arquitetura em camadas do MGDF: jogo → backends → engine → domain"
-    style="width: 80%; height: auto;">
+![MGDF layered architecture](../assets/images/architecture-layers.svg)
 
 ## O que cada camada contém
 

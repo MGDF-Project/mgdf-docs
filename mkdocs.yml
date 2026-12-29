@@ -2,9 +2,10 @@ site_name: MGDF — Macri Game Development Framework
 site_url: https://mgdf-project.github.io/mgdf-docs/
 site_description: Documentação oficial do Macri Game Development Framework
 site_author: Iago Gonçalves de Meira
+use_directory_urls: true
 repo_url: https://github.com/MGDF-Project
 repo_name: MGDF-Project
-copyright: Copyright &copy; 2026 Iago Gonçalves de Meira — Licença MIT
+copyright: Copyright &copy; 2026 Iago Gonçalves de Meira — MIT License
 
 theme:
   name: material
@@ -39,6 +40,9 @@ theme:
         name: Mudar para modo claro
   icon:
     repo: fontawesome/brands/github
+
+extra_css:
+  - assets/stylesheets/extra.css
 
 plugins:
   - search:

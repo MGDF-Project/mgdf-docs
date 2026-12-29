@@ -4,9 +4,7 @@ MGDF is a **layered framework**. Each layer has a single responsibility and depe
 
 ## The three layers
 
-<img src="../assets/images/architecture-layers.svg"
-    alt="MGDF layered architecture: game → backends → engine → domain"
-    style="width: 80%; height: auto;">
+![MGDF layered architecture](../assets/images/architecture-layers.svg)
 
 ## What each layer contains
 
