@@ -18,8 +18,16 @@ Este repositório é um **agregador** que:
 
 ```
 docs/
-├── en/          ← conteúdo em inglês (idioma padrão)
-└── pt/          ← conteúdo em português brasileiro
+├── index.md
+├── index.pt.md
+├── getting-started/
+│   └── <pagina>/
+│       ├── index.md
+│       └── index.pt.md
+├── architecture/
+├── tutorials/
+├── decisions/
+└── assets/
 ```
 
 O plugin [`mkdocs-static-i18n`](https://github.com/ultrabug/mkdocs-static-i18n) resolve o roteamento automaticamente:
@@ -53,7 +61,7 @@ A partir da raiz de `mgdf-docs/`:
 docker compose up --build
 ```
 
-Abra `http://localhost:8000` (inglês) e `http://localhost:8000/pt/` (português). Edições em `docs/en/` ou `docs/pt/` recarregam automaticamente.
+Abra `http://localhost:8000` (inglês) e `http://localhost:8000/pt/` (português). Edições em `docs/` recarregam automaticamente.
 
 Para validar sem subir o servidor:
 
@@ -97,8 +105,8 @@ O site é publicado em [mgdf-project.github.io/mgdf-docs](https://mgdf-project.g
 
 ## Adicionando uma nova página
 
-1. Crie o arquivo em `docs/en/<caminho>.md` (conteúdo em inglês)
-2. Crie a tradução em `docs/pt/<caminho>.md` (conteúdo em português)
+1. Crie a página em inglês em `docs/<categoria>/<pagina>/index.md`
+2. Crie a tradução em português em `docs/<categoria>/<pagina>/index.pt.md`
 3. Adicione a entrada correspondente em `nav:` do `mkdocs.yml`
 4. Se o título da entrada precisar de tradução, adicione em `nav_translations.pt`
 

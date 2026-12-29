@@ -46,8 +46,8 @@ jobs:
               fi
             done
           }
-          build_changelog docs/en/changelog.md
-          build_changelog docs/pt/changelog.md
+          build_changelog docs/changelog/index.md
+          build_changelog docs/changelog/index.pt.md
 
       - name: Setup Python
         uses: actions/setup-python@v5

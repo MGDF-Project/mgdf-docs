@@ -49,7 +49,7 @@ plugins:
       lang: [en, pt]
 
   - i18n:
-      docs_structure: folder
+      docs_structure: suffix
       reconfigure_material: true
       reconfigure_search: true
       fallback_to_default: true
@@ -95,19 +95,19 @@ plugins:
   #     projects:
   #       mgdf-domain:
   #         doxygen-source: ../mgdf-core/include/mgdf/domain
-  #         doxygen-api: en/api/domain
+  #         doxygen-api: api/domain
   #         full-doc: true
   #       mgdf-engine:
   #         doxygen-source: ../mgdf-core/include/mgdf/engine
-  #         doxygen-api: en/api/engine
+  #         doxygen-api: api/engine
   #         full-doc: true
   #       mgdf-backend-sdl2:
   #         doxygen-source: ../mgdf-backend-sdl2/include/mgdf/backend
-  #         doxygen-api: en/api/backend-sdl2
+  #         doxygen-api: api/backend-sdl2
   #         full-doc: true
   #       mgdf-data-json:
   #         doxygen-source: ../mgdf-data-json/include/mgdf/data
-  #         doxygen-api: en/api/data-json
+  #         doxygen-api: api/data-json
   #         full-doc: true
 
 markdown_extensions:
@@ -136,18 +136,18 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting Started:
-      - Installation: getting-started/installation.md
-      - Hello World: getting-started/hello-world.md
-      - First Scene: getting-started/first-scene.md
+      - Installation: getting-started/installation/index.md
+      - Hello World: getting-started/hello-world/index.md
+      - First Scene: getting-started/first-scene/index.md
   - Architecture:
-      - Overview: architecture/overview.md
-      - Layered Design: architecture/layered-design.md
-      - Ports & Adapters: architecture/ports-and-adapters.md
-      - ECS Explained: architecture/ecs-explained.md
+      - Overview: architecture/overview/index.md
+      - Layered Design: architecture/layered-design/index.md
+      - Ports & Adapters: architecture/ports-and-adapters/index.md
+      - ECS Explained: architecture/ecs-explained/index.md
   - Tutorials:
-      - Custom Components: tutorials/custom-components.md
-      - Custom System: tutorials/custom-system.md
-      - Custom Backend: tutorials/custom-backend.md
+      - Custom Components: tutorials/custom-components/index.md
+      - Custom System: tutorials/custom-system/index.md
+      - Custom Backend: tutorials/custom-backend/index.md
   # API Reference é gerado pelo mkdoxy; descomente quando reativá-lo.
   # - API Reference:
   #     - mgdf::domain: api/domain/index.md
@@ -155,10 +155,10 @@ nav:
   #     - mgdf::backend::sdl2: api/backend-sdl2/index.md
   #     - mgdf::data::json: api/data-json/index.md
   - Decisions:
-      - ADR 001 — Pure Domain: decisions/001-pure-domain.md
-      - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters.md
-      - ADR 003 — JSON Separate from Backend: decisions/003-json-separate-from-backend.md
-      - ADR 004 — Engine Value Objects: decisions/004-engine-value-objects.md
-      - ADR 005 — Docker in Development Infrastructure: decisions/005-docker-development.md
-  - Changelog: changelog.md
-  - Contributing: contributing.md
+      - ADR 001 — Pure Domain: decisions/001-pure-domain/index.md
+      - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters/index.md
+      - ADR 003 — JSON Separate from Backend: decisions/003-json-separate-from-backend/index.md
+      - ADR 004 — Engine Value Objects: decisions/004-engine-value-objects/index.md
+      - ADR 005 — Docker in Development Infrastructure: decisions/005-docker-development/index.md
+  - Changelog: changelog/index.md
+  - Contributing: contributing/index.md
