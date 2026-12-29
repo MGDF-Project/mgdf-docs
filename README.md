@@ -61,7 +61,9 @@ From the root of `mgdf-docs/`:
 docker compose up --build
 ```
 
-Open `http://localhost:8000` (English) and `http://localhost:8000/pt/` (Portuguese). Edits under `docs/` reload automatically.
+**Note:** the local server uses the path from `site_url` as its base to mirror production. Open `http://localhost:8000/mgdf-docs/` (English) or `http://localhost:8000/mgdf-docs/pt/` (Portuguese), not `http://localhost:8000/`.
+
+Edits under `docs/` reload automatically.
 
 To validate without starting the server:
 
@@ -84,7 +86,7 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Open `http://localhost:8000`. Edits reload automatically.
+Open `http://localhost:8000/mgdf-docs/` (English) or `http://localhost:8000/mgdf-docs/pt/` (Portuguese). Edits reload automatically.
 
 To run a strict validation build:
 

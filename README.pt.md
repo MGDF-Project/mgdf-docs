@@ -61,7 +61,9 @@ A partir da raiz de `mgdf-docs/`:
 docker compose up --build
 ```
 
-Abra `http://localhost:8000` (inglês) e `http://localhost:8000/pt/` (português). Edições em `docs/` recarregam automaticamente.
+**Nota:** o servidor local usa o caminho de `site_url` como base para reproduzir a produção. Acesse `http://localhost:8000/mgdf-docs/` (inglês) ou `http://localhost:8000/mgdf-docs/pt/` (português), não `http://localhost:8000/`.
+
+Edições em `docs/` recarregam automaticamente.
 
 Para validar sem subir o servidor:
 
@@ -84,7 +86,7 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Acesse `http://localhost:8000`. As edições recarregam automaticamente.
+Acesse `http://localhost:8000/mgdf-docs/` (inglês) ou `http://localhost:8000/mgdf-docs/pt/` (português). As edições recarregam automaticamente.
 
 Para executar uma validação estrita:
 

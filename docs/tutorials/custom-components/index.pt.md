@@ -121,7 +121,7 @@ struct RotationComponent { float radians = 0.f; };
 struct SpriteComponent
 {
     std::string texturePath;
-    mgdf::Rectangle source;     // região da textura
+    mgdf::Rectangle source; // região da textura
     bool flipX = false;
 };
 
@@ -170,10 +170,7 @@ struct UITextComponent
 ### ❌ Componente com acesso ao world
 
 ```cpp
-struct BadComponent
-{
-    mgdf::World* world;   // não faça isso
-};
+struct BadComponent { mgdf::World* world; /* não faça isso */ };
 ```
 
 Componentes não devem referenciar o `World`. Se o fizerem, quebram a semântica do ECS: o storage precisa gerenciar tempo de vida, a serialização fica impossível, e a iteração se torna insegura.
@@ -183,7 +180,7 @@ Componentes não devem referenciar o `World`. Se o fizerem, quebram a semântica
 ```cpp
 struct BadComponent
 {
-    void update(float dt) { /* ... */ }   // use um sistema
+    void update(float dt) { /* ... */ } // use um sistema
 };
 ```
 
@@ -201,7 +198,7 @@ Se dois componentes sempre mudam juntos, utilize um e descarte o outro.
 ### ❌ Herança
 
 ```cpp
-struct CharacterComponent : HealthComponent { /* ... */ };   // não
+struct CharacterComponent : HealthComponent { /* ... */ };
 ```
 
 ECS favorece composição à herança. Para expressar que uma entidade tem vida e é um personagem, anexe dois componentes correspondentes a ela.

@@ -121,7 +121,7 @@ struct RotationComponent { float radians = 0.f; };
 struct SpriteComponent
 {
     std::string texturePath;
-    mgdf::Rectangle source;     // region of the texture
+    mgdf::Rectangle source; // region of the texture
     bool flipX = false;
 };
 
@@ -135,7 +135,7 @@ struct HealthComponent { int current, max; };
 struct DamageComponent { int amount; };
 struct InvulnerableComponent { float remainingSeconds; };
 
-// Tags: components with no data at all, used only for filtering
+// Tags: components with no data, used only for filtering
 struct PlayerTag {};
 struct EnemyTag  {};
 ```
@@ -170,10 +170,7 @@ struct UITextComponent
 ### ❌ Component with world access
 
 ```cpp
-struct BadComponent
-{
-    mgdf::World* world;   // do not do this
-};
+struct BadComponent { mgdf::World* world; /* DO NOT do this */ };
 ```
 
 Components must not reference the `World`. If they do, they break ECS semantics: storage has to manage lifetimes, serialization gets impossible, and iteration becomes unsafe.
@@ -183,7 +180,7 @@ Components must not reference the `World`. If they do, they break ECS semantics:
 ```cpp
 struct BadComponent
 {
-    void update(float dt) { /* ... */ }   // use a system instead
+    void update(float dt) { /* ... */ } // use a system instead
 };
 ```
 
@@ -193,7 +190,7 @@ If it updates data, it is behavior. **Behaviors are managed by systems**. Only t
 
 ```cpp
 struct PositionComponent { float x, y; };
-struct WorldPositionComponent { float x, y; };   // why two?
+struct WorldPositionComponent { float x, y; }; // why two?
 ```
 
 If two components always change together, use one and discard the other.
@@ -201,7 +198,7 @@ If two components always change together, use one and discard the other.
 ### ❌ Inheritance
 
 ```cpp
-struct CharacterComponent : HealthComponent { /* ... */ };   // no
+struct CharacterComponent : HealthComponent { /* ... */ };
 ```
 
 ECS favors composition. To express "this entity has health and is a character", attach two components to the same entity.

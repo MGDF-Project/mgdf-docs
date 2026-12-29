@@ -57,6 +57,8 @@ git clone https://github.com/MGDF-Project/mgdf-backend-sdl2.git ../mgdf-backend-
 git clone https://github.com/MGDF-Project/mgdf-data-json.git   ../mgdf-data-json
 ```
 
+**Note:** the local server uses the path from `site_url` as its base to mirror production. Open `http://localhost:8000/mgdf-docs/` (English) or `http://localhost:8000/mgdf-docs/pt/` (Portuguese), not `http://localhost:8000/`.
+
 ### With Docker (recommended)
 
 With Docker Desktop installed, run this from the `mgdf-docs` root:
@@ -65,7 +67,7 @@ With Docker Desktop installed, run this from the `mgdf-docs` root:
 docker compose up --build
 ```
 
-Open `http://localhost:8000`. To validate without starting the server:
+The server is available at the URLs above. To validate without starting it:
 
 ```bash
 docker compose run --rm docs mkdocs build --strict
@@ -84,7 +86,7 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Open `http://localhost:8000` (English version) and `http://localhost:8000/pt/` (Portuguese version). Changes under `docs/` reload automatically.
+Open the URLs above. Changes under `docs/` reload automatically.
 
 Before submitting a PR to `mgdf-docs`, validate with:
 
@@ -159,18 +161,6 @@ Before opening a PR:
 - [ ] If the change affects architecture, a new ADR is proposed in `mgdf-docs/docs/decisions/` (and its `.pt.md` translation)
 - [ ] `mkdocs build --strict` passes if you touched `mgdf-docs`
 
-## Adding an ADR
-
-ADRs are records of architectural decisions that live in `mgdf-docs/docs/decisions/`. To propose a new decision:
-
-1. Copy the most recent ADR folder as a template (e.g., `004-engine-value-objects/`).
-2. Rename the folder to `NNN-short-title/` where `NNN` is the next free number.
-3. Fill in Context, Decision, Consequences, Alternatives considered.
-4. Add the entry to `mkdocs.yml` under `nav > Decisions`.
-5. Submit both the English and Portuguese versions.
-
-ADRs are **immutable** after merging. If a decision is later reversed, write a new ADR that supersedes it (and mark the old one `Status: Superseded`). Do not edit historical ADRs.
-
 ## Adding a new abbreviation
 
 If you introduce an acronym or initialism used in the docs, add it to `includes/abbreviations.md` (at the root of `mgdf-docs`). The file is automatically appended to every page via `pymdownx.snippets`, so the definition appears as a tooltip when hovering over each occurrence.
@@ -189,6 +179,55 @@ Case-sensitive. Do not add entries that appear only once or twice in the docs.
 - **Links**: absolute URLs for cross-repository links (`https://github.com/...`), relative paths for links within the docs (`../../architecture/overview/index.md`).
 - **Images**: diagrams and other illustrations for educational purposes may use relative paths. Store shared images in `docs/assets/images/`; use a locale suffix such as `.pt.svg` for language-specific variants.
 - **Translations**: PT is not a literal translation — adapt the language and flow while preserving technical accuracy. When in doubt, keep English terms that are industry-standard (e.g., "backend", "ECS", "SDL2").
+
+## Adding an ADR
+
+Architecture Decision Records live under `docs/decisions/`. Each ADR is a folder
+with two files:
+
+```
+docs/decisions/
+└── NNN-short-title/
+    ├── index.md        ← English
+    └── index.pt.md     ← Brazilian Portuguese
+```
+
+`NNN` is a zero-padded, three-digit sequence number (next free number after
+the highest existing one). `short-title` is kebab-case, lowercase, no accents
+(e.g. `i18n-suffix`, `pure-domain`).
+
+### Steps
+
+1. **Pick the next number**. If the highest existing ADR is `005`, the new one
+   is `006`.
+2. **Create the folder**: `docs/decisions/NNN-short-title/`.
+3. **Write `index.md`** (English) using the structure: Context, Decision,
+   Consequences, Alternatives considered, Enforcement, Related.
+4. **Write `index.pt.md`** (Portuguese) with the same structure. Adapt idiom
+   and flow — do not translate literally.
+5. **Register in `mkdocs.yml`**:
+   - Add an entry to `nav > Decisions`:
+     ```yaml
+     - ADR NNN — Title in Title Case: decisions/NNN-short-title/index.md
+     ```
+   - Add a translation to `nav_translations.pt`:
+     ```yaml
+     "ADR NNN — Title in Title Case": "ADR NNN — Título em Português"
+     ```
+   - The key in `nav_translations` must match the key in `nav` **exactly**
+     (same punctuation, same capitalization).
+6. **Reference related ADRs** using relative links:
+   ```markdown
+   [ADR 001 — Pure Domain](001-pure-domain/index.md)
+   ```
+7. **Run `mkdocs build --strict`** before committing. It fails on broken links
+   and nav entries without a file.
+
+### ADRs are immutable
+
+Once merged, an ADR is not edited. If a decision is later reversed, write a
+**new** ADR that supersedes it (and mark the old one `Status: Superseded`).
+Do not rewrite history.
 
 ## Reporting bugs
 

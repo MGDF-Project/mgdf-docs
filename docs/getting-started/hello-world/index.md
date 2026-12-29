@@ -69,8 +69,8 @@ int main()
     mgdf::data::json::JsonDataParser      parser;
 
     mgdf::WindowSettings settings{
-        .width  = 800, .height = 600,
-        .title  = "Hello MGDF"
+        .width = 800, .height = 600,
+        .title = "Hello MGDF"
     };
 
     mgdf::Engine engine{ platform, parser, settings };
