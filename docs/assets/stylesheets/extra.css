@@ -1,1 +1,15 @@
 img[src$="architecture-layers.svg"] { width: 80%; height: auto; }
+
+:root {
+  --md-primary-fg-color:        #b71c1c;
+  --md-primary-fg-color--light: #f05545;
+  --md-primary-fg-color--dark:  #7f0000;
+  --md-accent-fg-color:         #ff9800;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        #c72c2c;
+  --md-primary-fg-color--light: #f05545;
+  --md-primary-fg-color--dark:  #9f2020;
+  --md-accent-fg-color:         #ff9800;
+}

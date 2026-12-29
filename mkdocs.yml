@@ -10,6 +10,8 @@ copyright: Copyright &copy; 2026 Iago Gonçalves de Meira — MIT License
 theme:
   name: material
   language: en
+  logo: assets/images/mgdf-outlined.svg
+  favicon: assets/images/mgdf.svg
   features:
     - navigation.tabs
     - navigation.sections
@@ -25,14 +27,14 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
   icon:
@@ -40,6 +42,9 @@ theme:
 
 extra_css:
   - assets/stylesheets/extra.css
+
+hooks:
+  - hooks/copy_sitemap.py
 
 plugins:
   - search:
