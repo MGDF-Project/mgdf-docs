@@ -10,7 +10,7 @@ copyright: Copyright &copy; 2026 Iago Gonçalves de Meira — MIT License
 theme:
   name: material
   language: en
-  logo: assets/images/mgdf-outlined.svg
+  logo: assets/images/mgdf-white.svg
   favicon: assets/images/mgdf.svg
   features:
     - navigation.tabs
@@ -90,6 +90,7 @@ plugins:
             "ADR 004 — Engine Value Objects": "ADR 004 — Objetos de Valor na Engine"
             "ADR 005 — Docker in Development Infrastructure": "ADR 005 — Docker na Infraestrutura de Desenvolvimento"
             "ADR 006 — Documentation i18n Suffix Mode": "ADR 006 — Modo Suffix do i18n de Documentação"
+            "ADR 007 — Section Landing Pages": "ADR 007 — Páginas de Índice por Seção"
             Changelog: Registro de Alterações
             Contributing: Contribuindo
 
@@ -119,24 +120,29 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting Started:
+      - getting-started/index.md
       - Installation: getting-started/installation/index.md
       - Hello World: getting-started/hello-world/index.md
       - First Scene: getting-started/first-scene/index.md
   - Architecture:
+      - architecture/index.md
       - Overview: architecture/overview/index.md
       - Layered Design: architecture/layered-design/index.md
       - Ports & Adapters: architecture/ports-and-adapters/index.md
       - ECS Explained: architecture/ecs-explained/index.md
   - Tutorials:
+      - tutorials/index.md
       - Custom Components: tutorials/custom-components/index.md
       - Custom System: tutorials/custom-system/index.md
       - Custom Backend: tutorials/custom-backend/index.md
   - Decisions:
+      - decisions/index.md
       - ADR 001 — Pure Domain: decisions/001-pure-domain/index.md
       - ADR 002 — Ports & Adapters: decisions/002-ports-and-adapters/index.md
       - ADR 003 — JSON Separate from Backend: decisions/003-json-separate-from-backend/index.md
       - ADR 004 — Engine Value Objects: decisions/004-engine-value-objects/index.md
       - ADR 005 — Docker in Development Infrastructure: decisions/005-docker-development/index.md
       - ADR 006 — Documentation i18n Suffix Mode: decisions/006-i18n-suffix/index.md
+      - ADR 007 — Section Landing Pages: decisions/007-section-landing-pages/index.md
   - Changelog: changelog/index.md
   - Contributing: contributing/index.md
