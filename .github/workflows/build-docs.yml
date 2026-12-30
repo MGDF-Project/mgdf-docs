@@ -33,9 +33,11 @@ jobs:
 
       - name: Aggregate changelogs (EN + PT)
         run: |
+          mkdir -p docs/changelog
           build_changelog() {
             local out="$1"
-            echo "# Registro de Alterações" > "$out"
+            local header="$2"
+            echo "$header" > "$out"
             echo "" >> "$out"
             for repo in mgdf-core mgdf-backend-sdl2 mgdf-data-json; do
               if [ -f "../$repo/CHANGELOG.md" ]; then
@@ -46,8 +48,8 @@ jobs:
               fi
             done
           }
-          build_changelog docs/changelog/index.md
-          build_changelog docs/changelog/index.pt.md
+          build_changelog docs/changelog/index.md    "# Changelog"
+          build_changelog docs/changelog/index.pt.md "# Registro de Alterações"
 
       - name: Setup Python
         uses: actions/setup-python@v5
